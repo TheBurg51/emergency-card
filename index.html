@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Emergency Card">
 <meta name="theme-color" content="#b4380c">
 <title>Emergency Wallet Card Maker</title>
-<meta name="claude:search" content="A tool for making a household emergency plan and a matching wallet card. You pick your banks and card companies from a list of official customer service numbers, type in contacts, pharmacy, doctor and insurance, and get a two-page PDF: a one-page plan for the fridge and two fold-once wallet cards to cut out. Works like a form beside a live print preview, on phones and computers.">
+<meta name="claude:search" content="A tool for making a household emergency plan and matching wallet cards. You pick your banks and card companies from a list of official customer service numbers, type in contacts, pharmacy, doctor and insurance, and get a PDF: a one-page plan for the fridge and fold-once wallet cards, including kids' cards. Works like a form beside a live print preview, on phones and computers, and offline.">
 <link rel="icon" href="icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,7 +35,7 @@ header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
 </style>
 <header>
   <h1>Emergency Wallet Card Maker</h1>
-  <p>Fill this in once and get two things: a one-page plan for your fridge, and a wallet card with the numbers you'd need if your phone is dead or can't connect. Anything you leave blank prints as a line to fill in by pen. Nothing you type is saved or sent anywhere; it stays in this browser tab.</p>
+  <p>Fill this in once and get two things: a one-page plan for your fridge, and wallet cards with the numbers you'd need if your phone is dead or can't connect. Anything you leave blank prints as a line to fill in by pen. Nothing you type is sent anywhere, and it's only kept if you turn on Remember on this device.<span id="offlineNote" hidden> Once you've opened this page, it works without internet.</span></p>
 </header>
 
 <style>
@@ -47,22 +47,28 @@ legend{font-weight:800;padding:0 6px;font-size:17px}
 .hint{font-size:14px;color:var(--mute);margin:0 0 10px}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 input[type=text],input[type=tel],input[type=search],select{width:100%;font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
 .list{border:1px solid var(--line);border-radius:8px;margin-top:10px}
-.list:empty{display:none}
-.opt{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;font-weight:400;margin:0}
-.list .opt:last-child{border-bottom:0}
+.orow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.list .orow:last-child{border-bottom:0}
+.opt{flex:1;display:flex;align-items:center;gap:10px;padding:8px 4px 8px 12px;min-height:44px;cursor:pointer;font-size:15px;font-weight:400;margin:0}
 .opt input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 .opt span{flex:1}
 .opt b{flex:none;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
-.tog{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:12px;font-weight:400;font-size:15px;cursor:pointer}
-.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.chk{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--acc)}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px;font-weight:400;font-size:15px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 .count{font-size:14px;margin:8px 0 0;color:var(--mute)}
 .count.full{color:var(--acc);font-weight:600}
-.cr{margin-top:12px}
 .link{background:none;border:0;color:var(--acc);font:600 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cr,.mem{margin-top:12px}
+.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:end}
+@media(max-width:620px){.mem{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mem>div:last-child{grid-column:1/-1}}
+@media(max-width:420px){.mem{grid-template-columns:minmax(0,1fr)}}
+.mem+.mem{padding-top:12px;border-top:1px dashed var(--line)}
+.tip{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--band);color:var(--ink)}
 </style>
 <main>
 <form id="f" autocomplete="off">
@@ -71,6 +77,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <legend>You</legend>
     <label for="name">Your name, or the household's</label>
     <input type="text" autocapitalize="words" id="name">
+    <label for="myPhone" style="margin-top:12px">Your phone</label>
+    <input type="tel" inputmode="tel" placeholder="555-555-5555" id="myPhone">
+    <p class="hint" style="margin:6px 0 0">Goes on kids' cards and the home sheet, so a helper can reach you.</p>
+    <label class="tog"><input type="checkbox" id="remember">Remember on this device</label>
+    <p class="hint" style="margin:8px 0 0">Keeps what you type on this phone or computer only, so you can update a number later without starting over. Turn it off to erase it.</p>
   </fieldset>
 
   <fieldset>
@@ -84,32 +95,18 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
       <div><label for="meet">Meeting spot near home</label><input type="text" autocapitalize="words" id="meet"></div>
       <div><label for="meet2">Backup spot</label><input type="text" autocapitalize="words" id="meet2"></div>
     </div>
-    <p class="hint" style="margin:16px 0 10px">Household members (home sheet only)</p>
-    <div class="g2">
-      <div><label for="h1n">Name<span class="sr"> of household member 1</span></label><input type="text" autocapitalize="words" id="h1n"></div><div><label for="h1p">Phone<span class="sr"> of household member 1</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h1p"></div>
-      <div><label for="h2n">Name<span class="sr"> of household member 2</span></label><input type="text" autocapitalize="words" id="h2n"></div><div><label for="h2p">Phone<span class="sr"> of household member 2</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h2p"></div>
-      <div><label for="h3n">Name<span class="sr"> of household member 3</span></label><input type="text" autocapitalize="words" id="h3n"></div><div><label for="h3p">Phone<span class="sr"> of household member 3</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h3p"></div>
-    </div>
+    <p class="hint" style="margin:16px 0 0">Household members. Each can get their own wallet card, or a simpler kid's card.</p>
+    <div id="members"></div>
   </fieldset>
 
   <fieldset>
     <legend>Banks, Cards and Accounts</legend>
-    <p class="hint">Search and tick the ones you use. The home sheet lists them all; the wallet card fits 8. Numbers are each company's main customer service line, and the number on the back of your own card always wins.</p>
+    <p class="hint">Search and tick the ones you use. The home sheet lists them all; the wallet card fits as many as there's room for. Numbers are each company's main customer service line; tap Check to confirm one on the company's own site. The number on the back of your card always wins.</p>
     <input type="search" id="q" placeholder="Search, e.g. Chase" aria-label="Search banks and card companies">
     <div class="list" id="accList"></div>
     <button type="button" class="link" id="all" aria-expanded="false" aria-controls="accList">Show all 28</button>
     <p class="count" id="count" aria-live="polite"></p>
-    <div id="custRows">
-      <div class="g2 cr" id="cr1" hidden>
-        <div><label for="c1n">Bank or company<span class="sr"> 1</span></label><input type="text" autocapitalize="words" id="c1n"></div><div><label for="c1p">Phone<span class="sr"> for bank or company 1</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c1p"></div>
-      </div>
-      <div class="g2 cr" id="cr2" hidden>
-        <div><label for="c2n">Bank or company<span class="sr"> 2</span></label><input type="text" autocapitalize="words" id="c2n"></div><div><label for="c2p">Phone<span class="sr"> for bank or company 2</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c2p"></div>
-      </div>
-      <div class="g2 cr" id="cr3" hidden>
-        <div><label for="c3n">Bank or company<span class="sr"> 3</span></label><input type="text" autocapitalize="words" id="c3n"></div><div><label for="c3p">Phone<span class="sr"> for bank or company 3</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c3p"></div>
-      </div>
-    </div>
+    <div id="custRows"></div>
     <button type="button" class="link" id="addBank" aria-controls="custRows">+ Add a bank that isn't listed</button>
   </fieldset>
 
@@ -130,16 +127,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
       <div><label for="drN">Doctor</label><input type="text" autocapitalize="words" id="drN"></div><div><label for="drP">Doctor phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="drP"></div>
       <div><label for="inN">Health insurance</label><input type="text" autocapitalize="words" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
     </div>
-    <label class="tog"><input type="checkbox" id="llOn">Add a landlord line</label>
-    <div class="g2" id="llBox" hidden style="margin-top:12px">
-      <div><label for="llN">Landlord</label><input type="text" autocapitalize="words" id="llN"></div><div><label for="llP">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="llP"></div>
-    </div>
-    <div style="margin-top:12px;display:grid;gap:12px">
+    <p class="hint" style="margin:16px 0 0">Add more lines if you need them</p>
+    <div id="extras"></div>
+    <div style="margin-top:16px;display:grid;gap:12px">
       <div><label for="meds">Medications</label><input type="text" id="meds"></div>
       <div><label for="allg">Allergies</label><input type="text" id="allg"></div>
-      <div><label for="docs">Documents kept at (home sheet only)</label><input type="text" autocapitalize="words" id="docs"></div>
+      <div><label for="docs">Documents kept at (home sheet only)</label><input type="text" id="docs"></div>
     </div>
-    <p class="hint" style="margin-top:10px">Skip member IDs and account numbers. If the card is lost, those could be misused.</p>
+    <p class="tip"><strong>Also set up your phone's medical info.</strong> Responders can read it from a locked phone. iPhone: Health app, tap your picture, then Medical ID, and turn on Show When Locked. Android: Settings, then Safety and emergency (the name varies by phone).</p>
+    <p class="hint" style="margin-top:10px">Skip member IDs and account numbers. If a card is lost, those could be misused.</p>
   </fieldset>
 
   <div><button type="button" class="link" id="startOver">Start over</button></div>
@@ -168,10 +164,13 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .stage{background:var(--band);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .stage h2{font-size:15px;font-weight:700}
 .pg{overflow:hidden;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
-.pg>div{transform-origin:0 0}
+.pg>div{transform-origin:0 0;width:816px}
 .how{font-size:14px;color:var(--mute);margin:0}
+.rem{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.rem h2{font-size:17px;font-weight:800;margin-bottom:6px}
+.rem p{font-size:14px;color:var(--mute);margin:0 0 10px}
 </style>
-<section class="side" aria-label="Preview">
+<section class="side" aria-label="Preview and download">
   <div class="bar">
     <div class="btns">
       <button type="button" class="primary" id="dl" hidden>Download PDF</button>
@@ -181,12 +180,14 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   </div>
   <div class="stage">
     <p class="sr">The preview below is a picture of the printout. It shows the same information as the form.</p>
-    <h2 aria-hidden="true">Page 1: Home Sheet</h2>
-    <div class="pg" id="pv1" aria-hidden="true"><div></div></div>
-    <h2 aria-hidden="true">Page 2: Wallet Cards</h2>
-    <div class="pg" id="pv2" aria-hidden="true"><div></div></div>
+    <div id="pages" aria-hidden="true"></div>
   </div>
-  <p class="how">Put page 1 on the fridge or with your emergency supplies. Cut out the wallet cards on page 2 and fold each in half: one for your wallet, one for the car or a go-bag. Numbers checked December 2026.</p>
+  <p class="how">Put page 1 on the fridge or with your emergency supplies. Cut out the wallet cards and fold each in half: one for your wallet, one for the car or a go-bag, and one for each person you made a card for. Before cutting, check that the box on the wallet page measures 1 inch. Numbers checked December 2026.</p>
+  <div class="rem">
+    <h2>Twice-a-Year Reminder</h2>
+    <p>Adds a yearly reminder to your calendar for when the clocks change in March and November: check your supplies and reprint the cards if anything changed.</p>
+    <button type="button" class="second" id="ics">Add to calendar</button>
+  </div>
 </section>
 </main>
 
@@ -195,31 +196,34 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <style id="sheetCss">
 .sh{width:816px;height:1056px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#fff;overflow:hidden}
 .sh *{box-sizing:border-box}
-.hs{padding:44px 56px;display:flex;flex-direction:column;gap:18px}
+.hs{padding:44px 56px;display:flex;flex-direction:column;gap:16px}
 .hs .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:3px solid #1a1a1a;padding-bottom:10px}
 .hs h1{margin:0;font-size:32px;font-weight:800;line-height:1.05}
 .hs .who{font-size:15px;margin-top:4px;color:#3a3a3a}
 .hs .who b{color:#1a1a1a}
 .hs .r{text-align:right;font-size:13px;line-height:20px}
 .hs .r b{font-size:15px}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;height:560px}
 .hs h2{margin:0 0 2px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b4380c}
-.sec{margin-bottom:18px}
-.hr{height:29px;border-bottom:1px solid #8a8a8a;font-size:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-bottom:3px;color:#3a3a3a;white-space:nowrap;overflow:hidden}
+.sec{margin-bottom:16px}
+.hr{height:var(--rh,29px);border-bottom:1px solid #8a8a8a;font-size:var(--rf,14px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-bottom:3px;color:#3a3a3a;white-space:nowrap;overflow:hidden}
 .hr .l{overflow:hidden;text-overflow:ellipsis}
 .hr .v{color:#1a1a1a}
 .hr b{font-weight:600;color:#1a1a1a}
-.hr.k{height:22px}
+.hr.k{height:22px;font-size:13.5px}
 .band{border-top:2px solid #1a1a1a;padding-top:14px;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:24px;font-size:13.5px;line-height:20px}
 .band p{margin:0}
 .kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px;column-gap:10px;margin-top:4px;white-space:nowrap}
 .bx{display:inline-block;width:11px;height:11px;border:1.5px solid #1a1a1a;margin-right:6px;vertical-align:-1px}
 .hs .ft{margin-top:auto;font-size:12px;color:#3a3a3a;border-top:1px solid #c4c4c4;padding-top:8px}
-.wpg{padding:48px 56px;display:flex;flex-direction:column;gap:22px}
+.wpg{padding:44px 56px;display:flex;flex-direction:column;gap:20px}
+.wpg .top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .wpg h1{margin:0;font-size:28px;font-weight:800}
 .wpg .ins{font-size:13px;line-height:19px;color:#3a3a3a;margin:4px 0 0}
-.wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
-.cap{font-size:12px;color:#3a3a3a;align-self:center}
+.inch{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#3a3a3a;text-align:center;line-height:14px}
+.inch i{display:block;width:96px;height:96px;border:1px solid #1a1a1a}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cap{font-size:12px;color:#3a3a3a}
 .wc{display:flex;border:1.5px solid #1a1a1a;width:651px;flex:none}
 .wp{width:324px;height:204px;padding:8px 12px;display:flex;flex-direction:column;overflow:hidden}
 .wp+.wp{border-left:1.5px dashed #767676}
@@ -234,6 +238,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .wa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wa b{font-weight:600}
 .more{font-size:11px;color:#3a3a3a}
+.wsm{font-size:11px;color:#3a3a3a;margin:3px 0 0;height:14px;flex:none}
+.kid p{margin:0;font-size:13px;line-height:18px;color:#1a1a1a}
+.kid p+p{margin-top:4px}
 #printSheet{display:none}
 @media print{
   @page{size:letter;margin:0}
@@ -249,43 +256,59 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 <script>
 {
 const ACC=[
-["Ally Bank","877-247-2559"],
-["American Express (cards)","800-528-4800"],
-["Bank of America","800-432-1000"],
-["Bank of America (credit cards)","800-421-2110"],
-["Capital One","877-383-4802"],
-["Capital One (credit cards)","800-227-4825"],
-["Charles Schwab","800-435-4000"],
-["Chase (bank)","800-935-9935"],
-["Chase (credit cards)","800-432-3117"],
-["Citi (bank)","800-374-9700"],
-["Citi (credit cards)","800-950-5114"],
-["Discover (cards)","800-347-2683"],
-["Fidelity","800-343-3548"],
-["Fidelity 401(k) / NetBenefits","800-835-5095"],
-["Fidelity HSA","800-544-3716"],
-["Marcus by Goldman Sachs","855-730-7283"],
-["Navy Federal Credit Union","888-842-6328"],
-["OnePay","855-830-6200"],
-["PNC","888-762-2265"],
-["SECU (NC State Employees')","888-732-8562"],
-["SoFi","855-456-7634"],
-["Truist","844-487-8478"],
-["U.S. Bank","800-872-2657"],
-["U.S. Bank (credit cards)","800-285-8585"],
-["USAA","800-531-8722"],
-["Vanguard","877-662-7447"],
-["Wells Fargo","800-869-3557"],
-["Wells Fargo (credit cards)","800-642-4720"]
+["Ally Bank","877-247-2559","https://www.ally.com/contact-us/"],
+["American Express (cards)","800-528-4800","https://www.americanexpress.com/en-us/support/contacts/"],
+["Bank of America","800-432-1000","https://www.bankofamerica.com/customer-service/contact-us/"],
+["Bank of America (credit cards)","800-421-2110","https://www.bankofamerica.com/customer-service/contact-us/"],
+["Capital One","877-383-4802","https://www.capitalone.com/help-center/contact-us/"],
+["Capital One (credit cards)","800-227-4825","https://www.capitalone.com/help-center/contact-us/"],
+["Charles Schwab","800-435-4000","https://www.schwab.com/contact-us"],
+["Chase (bank)","800-935-9935","https://www.chase.com/personal/personal-banking-contact-information"],
+["Chase (credit cards)","800-432-3117","https://www.chase.com/digital/customer-service"],
+["Citi (bank)","800-374-9700","https://www.citi.com/"],
+["Citi (credit cards)","800-950-5114","https://www.citi.com/"],
+["Discover (cards)","800-347-2683","https://www.discover.com/credit-cards/help-center/"],
+["Fidelity","800-343-3548","https://www.fidelity.com/customer-service/phone-numbers/overview"],
+["Fidelity 401(k) / NetBenefits","800-835-5095","https://www.fidelity.com/customer-service/phone-numbers/overview"],
+["Fidelity HSA","800-544-3716","https://nb.fidelity.com/"],
+["Marcus by Goldman Sachs","855-730-7283","https://www.marcus.com/us/en/banking-with-us/contact-marcus"],
+["Navy Federal Credit Union","888-842-6328","https://www.navyfederal.org/contact-us/phone-numbers.html"],
+["OnePay","855-830-6200","https://www.onepay.com/help-center/articles/contacting-onepay-customer-service"],
+["PNC","888-762-2265","https://www.pnc.com/en/customer-service.html"],
+["SECU (NC State Employees')","888-732-8562","https://www.ncsecu.org/contact-us"],
+["SoFi","855-456-7634","https://www.sofi.com/contact-us/"],
+["Truist","844-487-8478","https://www.truist.com/contact/products-and-services-directory"],
+["U.S. Bank","800-872-2657","https://www.usbank.com/customer-service/knowledge-base/KB0069914.html"],
+["U.S. Bank (credit cards)","800-285-8585","https://www.usbank.com/customer-service/knowledge-base/KB0069914.html"],
+["USAA","800-531-8722","https://www.usaa.com/contact"],
+["Vanguard","877-662-7447","https://corporate.vanguard.com/content/corporatesite/us/en/corp/contact-us.html"],
+["Wells Fargo","800-869-3557","https://www.wellsfargo.com/help/contact-us/"],
+["Wells Fargo (credit cards)","800-642-4720","https://www.wellsfargo.com/help/credit-cards/"]
 ];
 const POWER={dep:["Duke Energy Progress","800-419-6356"],dec:["Duke Energy Carolinas","800-777-9898"]};
-const HOME_MAX=18, CARD_MAX=8;
+// optional service lines: id, toggle text, field label, row label on printouts
+const EXTRAS=[["ll","Landlord","Landlord","Landlord"],["car","Car insurance or roadside help","Car insurance or roadside","Car / roadside"],["wat","Water company","Water company","Water"],["net","Internet provider","Internet provider","Internet"],["vet","Vet","Vet","Vet"]];
+const HOME_MAX=18, CARDS_PER_PAGE=3, KEY="ecm-v1";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=i=>($(i)?.value||"").trim();
+const tel=id=>`<input type="tel" inputmode="tel" placeholder="555-555-5555" id="${id}">`;
 let showAll=false, custShown=0;
 
-$("accList").innerHTML=ACC.map((a,i)=>`<label class="opt" data-n="${esc(a[0].toLowerCase())}"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label>`).join("");
+// build repeated form parts
+$("accList").innerHTML=ACC.map((a,i)=>`<div class="orow" data-n="${esc(a[0].toLowerCase())}"><label class="opt"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label><a class="chk" href="${a[2]}" target="_blank" rel="noopener" aria-label="Check the ${esc(a[0])} number on its website">Check</a></div>`).join("");
+$("members").innerHTML=[1,2,3].map(k=>`<div class="mem">
+ <div><label for="h${k}n">Name<span class="sr"> of household member ${k}</span></label><input type="text" autocapitalize="words" id="h${k}n"></div>
+ <div><label for="h${k}p">Phone<span class="sr"> of household member ${k}</span></label>${tel("h"+k+"p")}</div>
+ <div><label for="h${k}c">Wallet card<span class="sr"> for household member ${k}</span></label><select id="h${k}c"><option value="">No card</option><option value="adult">Adult card</option><option value="kid">Kid's card</option></select></div>
+</div>`).join("");
+$("custRows").innerHTML=[1,2,3].map(k=>`<div class="g2 cr" id="cr${k}" hidden>
+ <div><label for="c${k}n">Bank or company<span class="sr"> ${k}</span></label><input type="text" autocapitalize="words" id="c${k}n"></div>
+ <div><label for="c${k}p">Phone<span class="sr"> for bank or company ${k}</span></label>${tel("c"+k+"p")}</div></div>`).join("");
+$("extras").innerHTML=EXTRAS.map(([id,t,lab])=>`<label class="tog"><input type="checkbox" id="${id}On">${t}</label>
+<div class="g2" id="${id}Box" hidden style="margin-top:10px">
+ <div><label for="${id}N">${lab}</label><input type="text" autocapitalize="words" id="${id}N"></div>
+ <div><label for="${id}P">Their phone<span class="sr"> for ${lab.toLowerCase()}</span></label>${tel(id+"P")}</div></div>`).join("");
 
 function accounts(){
   const out=[];
@@ -299,42 +322,37 @@ function power(){
   if(pw==="other")return [val("pwN"),val("pwP")];
   return ["",""];
 }
+const extrasOn=()=>EXTRAS.filter(e=>$(e[0]+"On").checked).map(([id,,,short])=>[short,val(id+"N"),val(id+"P")]);
+const members=()=>[1,2,3].map(k=>({n:val("h"+k+"n"),p:val("h"+k+"p"),c:$("h"+k+"c").value}));
 
-// a row: label always; filled name shows in place of label; phone right-aligned
-const row=(cls,lbl,name,phone)=>{
-  const left=name?`<span class="l v">${esc(name)}</span>`:`<span class="l">${lbl}</span>`;
-  return `<div class="${cls}">${left}${phone?`<b>${esc(phone)}</b>`:""}</div>`;
-};
-// a row where the label stays and the value sits right
+const row=(cls,lbl,name,phone)=>`<div class="${cls}">${name?`<span class="l v">${esc(name)}</span>`:`<span class="l">${lbl}</span>`}${phone?`<b>${esc(phone)}</b>`:""}</div>`;
 const who=(cls,lbl,name,phone)=>`<div class="${cls}"><span class="l">${lbl}${name?`: <span class="v">${esc(name)}</span>`:""}</span>${phone?`<b>${esc(phone)}</b>`:""}</div>`;
 const kv=(cls,lbl,v)=>`<div class="${cls}"><span class="l">${lbl}</span>${v?`<b>${esc(v)}</b>`:""}</div>`;
 
 function homeSheet(){
-  const acc=accounts().slice(0,HOME_MAX), pw=power(), name=val("name");
-  const hh=[1,2,3].map(k=>[val("h"+k+"n"),val("h"+k+"p")]);
-  const filled=hh.filter(h=>h[0]||h[1]);
-  const hhRows=[...filled,...Array(Math.max(0,3-filled.length)).fill(["",""])].map(h=>row("hr","Household member",h[0],h[1])).join("");
-  const accRows=acc.length?acc.map(a=>row("hr","",a[0],a[1])).join(""):["Bank","Bank","Credit card","Credit card","Credit card","Retirement / HSA","Other","Other"].map(l=>row("hr",l,"","")).join("");
-  return `<div class="sh hs">
-<div class="hd"><div><h1>Emergency Plan</h1><div class="who">${name?`For <b>${esc(name)}</b>`:"For ________________________________"}</div></div>
+  const acc=accounts().slice(0,HOME_MAX), pw=power(), name=val("name"), ex=extrasOn();
+  const filled=members().filter(m=>m.n||m.p);
+  const hh=[...filled,...Array(Math.max(0,3-filled.length)).fill({n:"",p:""})];
+  const blanks=["Bank","Bank","Credit card","Credit card","Credit card","Retirement / HSA","Other","Other"];
+  const left=2+hh.length+4+ex.length+4, right=2+(acc.length||blanks.length);
+  const rh=Math.max(22,Math.min(29,Math.floor((560-2*40)/Math.max(left,right))));
+  const style=`--rh:${rh}px;--rf:${rh>=26?14:13}px`;
+  return `<div class="sh hs" style="${style}">
+<div class="hd"><div><h1>Emergency Plan</h1><div class="who">${name?`For <b>${esc(name)}</b>`:"For ________________________________"}${val("myPhone")?` · <b>${esc(val("myPhone"))}</b>`:""}</div></div>
 <div class="r"><div><b>Life-threatening? Call 911</b></div><div>Last updated ____________</div></div></div>
 <div class="cols">
  <div>
   <div class="sec"><h2>People</h2>
    ${who("hr","Out-of-area contact",val("oName"),val("oPhone"))}
    ${who("hr","Local contact",val("lName"),val("lPhone"))}
-   ${hhRows}
-  </div>
-  <div class="sec"><h2>Meeting Spots</h2>
-   ${kv("hr","Near home",val("meet"))}
-   ${kv("hr","Backup",val("meet2"))}
+   ${hh.map(m=>row("hr","Household member",m.n,m.p)).join("")}
   </div>
   <div class="sec"><h2>Services &amp; Health</h2>
    ${row("hr","Power company outages",pw[0]&&pw[0]+" outages",pw[1])}
    ${row("hr","Pharmacy",val("phN"),val("phP"))}
    ${row("hr","Doctor",val("drN"),val("drP"))}
    ${row("hr","Health insurance",val("inN"),val("inP"))}
-   ${$("llOn").checked?row("hr","Landlord",val("llN"),val("llP")):""}
+   ${ex.map(e=>who("hr",e[0],e[1],e[2])).join("")}
    ${kv("hr","Medications",val("meds"))}
    ${kv("hr","Allergies",val("allg"))}
    ${kv("hr","Documents kept at",val("docs"))}
@@ -342,7 +360,11 @@ function homeSheet(){
   </div>
  </div>
  <div>
-  <div class="sec"><h2>Banks, Cards &amp; Accounts</h2>${accRows}</div>
+  <div class="sec"><h2>Meeting Spots</h2>
+   ${kv("hr","Near home",val("meet"))}
+   ${kv("hr","Backup",val("meet2"))}
+  </div>
+  <div class="sec"><h2>Banks, Cards &amp; Accounts</h2>${acc.length?acc.map(a=>row("hr","",a[0],a[1])).join(""):blanks.map(l=>row("hr",l,"","")).join("")}</div>
  </div>
 </div>
 <div class="band">
@@ -371,17 +393,23 @@ function homeSheet(){
 </div>`;
 }
 
-function walletCard(){
-  const all=accounts(), pw=power(), name=val("name");
-  const over=all.length>CARD_MAX;
-  const shown=all.slice(0,over?CARD_MAX-1:CARD_MAX);
+// adult wallet card; cardName = whose card
+function adultCard(cardName,own){
+  const all=accounts(), pw=power(), ex=extrasOn().filter(e=>e[0]!=="Landlord");
+  const ll=$("llOn").checked;
+  // panel B: 188px inside; title 16, meds+allergies 36, extras 18 each, banks 15 each, "+N more" 14
+  const room=188-16-36-ex.length*18;
+  let fit=Math.max(1,Math.floor(room/15));
+  const over=all.length>fit; if(over)fit=Math.max(1,Math.floor((room-14)/15));
+  const shown=all.slice(0,fit);
+  const blanks=Math.max(1,Math.min(5,Math.floor(room/18)));
   const accHtml=all.length
     ? `<div class="wa">${shown.map(a=>`<span>${esc(a[0])}</span><b>${esc(a[1]||"")}</b>`).join("")}</div>${over?`<div class="more">+${all.length-shown.length} more on your home sheet</div>`:""}`
-    : ["Bank","Bank","Credit card","Credit card","Other"].map(l=>row("wr",l,"","")).join("");
+    : ["Bank","Bank","Credit card","Credit card","Other"].slice(0,blanks).map(l=>row("wr",l,"","")).join("");
   return `<div class="wc">
  <div class="wp">
   <div class="wt"><span>EMERGENCY CARD</span><span>Call 911</span></div>
-  ${name?`<div class="wr nm"><span class="l v" style="font-weight:600">${esc(name)}</span></div>`:`<div class="wr nm"><span class="l">Name</span></div>`}
+  <div class="wr nm">${cardName?`<span class="l v" style="font-weight:600">${esc(cardName)}</span>`:`<span class="l">Name</span>`}</div>
   ${who("wr","Out-of-area",val("oName"),val("oPhone"))}
   ${who("wr","Local",val("lName"),val("lPhone"))}
   ${kv("wr","Meet at",val("meet"))}
@@ -389,88 +417,150 @@ function walletCard(){
   ${row("wr","Pharmacy",val("phN"),val("phP"))}
   ${row("wr","Doctor",val("drN"),val("drP"))}
   ${row("wr","Insurance",val("inN"),val("inP"))}
-  ${$("llOn").checked?row("wr","Landlord",val("llN"),val("llP")):""}
+  ${ll?who("wr","Landlord",val("llN"),val("llP")):""}
  </div>
  <div class="wp">
   <div class="wt"><span>BANKS &amp; ACCOUNTS</span><span></span></div>
   ${accHtml}
   <div style="margin-top:auto">
-   ${kv("wr","Medications",val("meds"))}
-   ${kv("wr","Allergies",val("allg"))}
+   ${ex.map(e=>who("wr",e[0],e[1],e[2])).join("")}
+   ${kv("wr","Medications",own?val("meds"):"")}
+   ${kv("wr","Allergies",own?val("allg"):"")}
   </div>
  </div>
 </div>`;
 }
 
-function walletPage(){
-  const c=walletCard();
-  return `<div class="sh wpg">
-<div><h1>Wallet Cards</h1>
-<p class="ins">Cut along the solid border. Fold in half on the dashed line with the printed sides out, so it closes to 3.375 × 2.125 in, the size of a credit card. Keep one in your wallet and one in your car or go-bag. Cover with clear packing tape, or use card stock, to make it last.</p></div>
-<div class="wrap"><div class="cap">Copy 1: wallet</div>${c}</div>
-<div class="wrap"><div class="cap">Copy 2: car or go-bag</div>${c}</div>
+function kidCard(kidName){
+  const me=val("name")||val("myPhone")?[{n:val("name"),p:val("myPhone")}]:[];
+  const grown=[...me,...members().filter(m=>m.n&&m.n!==kidName&&m.c!=="kid")].slice(0,3);
+  return `<div class="wc">
+ <div class="wp">
+  <div class="wt"><span>EMERGENCY CARD</span><span>Call 911</span></div>
+  <div class="wr nm">${kidName?`<span class="l v" style="font-weight:600">${esc(kidName)}</span>`:`<span class="l">My name</span>`}</div>
+  <p class="wsm">If we get separated, call:</p>
+  ${grown.map(m=>row("wr","Grown-up",m.n,m.p)).join("")}
+  ${who("wr","Out-of-area",val("oName"),val("oPhone"))}
+  ${who("wr","Local",val("lName"),val("lPhone"))}
+  ${kv("wr","Meet at",val("meet"))}
+  ${grown.length<3?kv("wr","Backup spot",val("meet2")):""}
+ </div>
+ <div class="wp kid">
+  <div class="wt"><span>IF YOU NEED HELP</span><span></span></div>
+  <p>If you're lost, stay where you are.</p>
+  <p>Find a police officer, a firefighter, or a store worker with a name tag.</p>
+  <p>Show them this card.</p>
+  <p>If someone is hurt, call 911.</p>
+  <div style="margin-top:auto">${kv("wr","My allergies","")}${kv("wr","My medicines","")}</div>
+ </div>
 </div>`;
+}
+
+function cardList(){
+  const nm=val("name"), out=[["Copy 1: wallet",adultCard(nm,true)],["Copy 2: car or go-bag",adultCard(nm,true)]];
+  members().forEach((m,i)=>{
+    if(!m.c)return;
+    const label=m.n||`Household member ${i+1}`;
+    out.push(m.c==="kid"?[`${label}: kid's card`,kidCard(m.n)]:[`${label}: wallet`,adultCard(m.n,false)]);
+  });
+  return out;
+}
+
+function walletPages(){
+  const cards=cardList(), pages=[];
+  for(let i=0;i<cards.length;i+=CARDS_PER_PAGE){
+    const first=i===0;
+    pages.push(`<div class="sh wpg">
+<div class="top"><div><h1>${first?"Wallet Cards":"Wallet Cards (Continued)"}</h1>
+${first?`<p class="ins">Cut along the solid border. Fold in half on the dashed line with the printed sides out, so it closes to 3.375 × 2.125 in, the size of a credit card. Cover with clear packing tape, or use card stock, to make it last.</p>`:""}</div>
+${first?`<div class="inch"><i></i>This box should<br>measure 1 inch.<br>If not, reprint at 100%.</div>`:""}</div>
+${cards.slice(i,i+CARDS_PER_PAGE).map(([cap,c])=>`<div class="wrap"><div class="cap">${esc(cap)}</div>${c}</div>`).join("")}
+</div>`);
+  }
+  return pages;
 }
 
 const fmt=v=>{let d=v.replace(/\D/g,"");if(d.length>10&&d[0]==="1")d=d.slice(1);d=d.slice(0,10);return d.length>6?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:d.length>3?`${d.slice(0,3)}-${d.slice(3)}`:d};
 $("f").addEventListener("input",e=>{const t=e.target;if(t.type!=="tel")return;const c=t.selectionStart??t.value.length,n=t.value.slice(0,c).replace(/\D/g,"").length,f=fmt(t.value);if(f===t.value)return;t.value=f;let i=0,k=0;while(i<f.length&&k<n){if(/\d/.test(f[i]))k++;i++}try{t.setSelectionRange(i,i)}catch(_){}},true);
 
 function scale(){
-  for(const id of ["pv1","pv2"]){
-    const box=$(id),inner=box.firstElementChild,w=box.clientWidth||600,s=Math.min(1,w/816);
-    inner.style.transform=`scale(${s})`;inner.style.width="816px";box.style.height=(1056*s)+"px";
-  }
+  document.querySelectorAll("#pages .pg").forEach(box=>{
+    const inner=box.firstElementChild,w=box.clientWidth||600,s=Math.min(1,w/816);
+    inner.style.transform=`scale(${s})`;box.style.height=(1056*s)+"px";
+  });
 }
-const ro=new ResizeObserver(scale);ro.observe($("pv1"));
+const ro=new ResizeObserver(scale);ro.observe($("pages"));
 
 function custSync(){
   for(let k=3;k>custShown;k--)if(val("c"+k+"n")||val("c"+k+"p")){custShown=k;break}
   [1,2,3].forEach(k=>$("cr"+k).hidden=k>custShown);
   const ab=$("addBank");ab.hidden=custShown>=3;ab.textContent=custShown?"+ Add another":"+ Add a bank that isn't listed";
 }
+
 function render(){
   custSync();
-  $("llBox").hidden=!$("llOn").checked;
+  EXTRAS.forEach(([id])=>$(id+"Box").hidden=!$(id+"On").checked);
   $("pwBox").hidden=$("power").value!=="other";
   const q=val("q").toLowerCase();
-  document.querySelectorAll("#accList .opt").forEach(o=>{
+  document.querySelectorAll("#accList .orow").forEach(o=>{
     const on=o.querySelector("input").checked;
     o.hidden=!(on||(q?o.dataset.n.includes(q):showAll));
   });
-  $("accList").hidden=![...document.querySelectorAll("#accList .opt")].some(o=>!o.hidden);
+  $("accList").hidden=![...document.querySelectorAll("#accList .orow")].some(o=>!o.hidden);
   const n=accounts().length;
   ACC.forEach((a,i)=>{const c=$("acc-"+i);c.disabled=n>=HOME_MAX&&!c.checked});
   const cnt=$("count");
-  cnt.textContent=n===0?"None ticked yet. Blank lines will print instead.":n>CARD_MAX?`${n} chosen. All go on the home sheet; the wallet card shows ${CARD_MAX-1} and points to the sheet for the rest.`:`${n} chosen.`;
+  cnt.textContent=n===0?"None ticked yet. Blank lines will print instead.":`${n} chosen.`+(n>=HOME_MAX?" That's the most the home sheet holds.":"");
   cnt.className="count"+(n>=HOME_MAX?" full":"");
-  if(n>=HOME_MAX)cnt.textContent+=` That's the most the home sheet holds.`;
-  const h=homeSheet(),w=walletPage();
-  $("pv1").firstElementChild.innerHTML=h;
-  $("pv2").firstElementChild.innerHTML=w;
-  $("printSheet").innerHTML=h+w;
+  const pages=[homeSheet(),...walletPages()];
+  const titles=pages.map((_,i)=>i===0?"Page 1: Home Sheet":i===1?"Page 2: Wallet Cards":`Page ${i+1}: Wallet Cards (Continued)`);
+  $("pages").innerHTML=pages.map((p,i)=>`<h2 style="margin:${i?"12px":"0"} 0 8px">${titles[i]}</h2><div class="pg"><div>${p}</div></div>`).join("");
+  $("printSheet").innerHTML=pages.join("");
   scale();
 }
 
-$("addBank").addEventListener("click",()=>{custShown=Math.min(3,custShown+1);custSync();$("c"+custShown+"n").focus()});
+// remember on this device
+const fields=()=>[...document.querySelectorAll("#f input,#f select")].filter(e=>e.id&&e.id!=="q"&&e.id!=="remember");
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(_){return false}},del(){try{localStorage.removeItem(KEY)}catch(_){}}};
+function save(){
+  if(!$("remember").checked)return;
+  const d={v:1,cust:custShown,f:{}};
+  fields().forEach(e=>d.f[e.id]=e.type==="checkbox"?e.checked:e.value);
+  if(!store.set(d))$("msg").textContent="This browser won't let the page remember anything, so it will be cleared when you close it.";
+}
+function restore(){
+  const d=store.get(); if(!d||!d.f)return false;
+  Object.entries(d.f).forEach(([id,v])=>{const e=$(id);if(!e)return;if(e.type==="checkbox")e.checked=!!v;else e.value=v});
+  custShown=d.cust|0; $("remember").checked=true; return true;
+}
+$("remember").addEventListener("change",()=>{
+  if($("remember").checked){save();$("msg").textContent="Remembering on this device. Turn it off to erase."}
+  else{store.del();$("msg").textContent="Erased from this device."}
+});
+
+$("addBank").addEventListener("click",()=>{custShown=Math.min(3,custShown+1);custSync();$("c"+custShown+"n").focus();save()});
 $("all").addEventListener("click",()=>{showAll=!showAll;$("all").textContent=showAll?"Show fewer":"Show all 28";$("all").setAttribute("aria-expanded",showAll);render()});
-$("f").addEventListener("input",render);
-$("f").addEventListener("change",render);
+$("f").addEventListener("input",()=>{render();save()});
+$("f").addEventListener("change",()=>{render();save()});
 $("f").addEventListener("submit",e=>e.preventDefault());
 
 const touch=matchMedia("(pointer:coarse)");
 document.addEventListener("focusin",e=>{if(touch.matches&&e.target.matches("#f input:not([type=checkbox]),#f select"))document.body.classList.add("typing")});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches?.("#f input:not([type=checkbox]),#f select"))document.body.classList.remove("typing")},50));
+
 let armed=0;
 $("startOver").addEventListener("click",()=>{
-  if(Date.now()-armed>4000){armed=Date.now();$("startOver").textContent="Tap again to clear";$("msg").textContent="Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("startOver").textContent="Start over"},4100);return}
-  armed=0;HTMLFormElement.prototype.reset.call($("f"));showAll=false;custShown=0;$("all").textContent="Show all 28";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
+  if(Date.now()-armed>4000){armed=Date.now();$("startOver").textContent="Tap again to clear";$("msg").textContent=$("remember").checked?"Tap Start over again to clear everything, including what's remembered on this device.":"Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("startOver").textContent="Start over"},4100);return}
+  armed=0;HTMLFormElement.prototype.reset.call($("f"));store.del();showAll=false;custShown=0;$("all").textContent="Show all 28";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
 });
 
-const dirty=()=>[...document.querySelectorAll("#f input,#f select")].some(e=>e.type==="checkbox"?e.checked:e.type!=="search"&&e.value);
-if(!window.claude)addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue=""}});
+const dirty=()=>fields().some(e=>e.type==="checkbox"?e.checked:e.value);
+if(!window.claude)addEventListener("beforeunload",e=>{if(dirty()&&!$("remember").checked){e.preventDefault();e.returnValue=""}});
 
+if(restore())$("msg").textContent="Loaded what you saved on this device.";
 render();
 
+// files: PDF and calendar reminder
 const load=src=>new Promise((ok,no)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
 async function makePdf(){
   if(!window.html2canvas)await load("js/html2canvas.min.js");
@@ -478,7 +568,7 @@ async function makePdf(){
   try{await document.fonts.ready}catch(_){}
   const box=document.createElement("div");
   box.style.cssText="position:absolute;left:-10000px;top:0;width:816px;background:#fff";
-  box.innerHTML=homeSheet()+walletPage();
+  box.innerHTML=[homeSheet(),...walletPages()].join("");
   document.body.appendChild(box);
   try{
     const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter",orientation:"portrait"});
@@ -492,14 +582,38 @@ async function makePdf(){
   }finally{box.remove()}
 }
 window.__makePdf=makePdf;
+
+function ics(){
+  const pad=n=>String(n).padStart(2,"0"), ymd=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  const nthSun=(y,m,n)=>{const d=new Date(y,m,1);return new Date(y,m,1+((7-d.getDay())%7)+7*(n-1))};
+  const today=new Date();today.setHours(0,0,0,0);
+  const next=(m,n)=>{let d=nthSun(today.getFullYear(),m,n);if(d<today)d=nthSun(today.getFullYear()+1,m,n);return d};
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const ev=(uid,d,rule)=>{const e=new Date(d);e.setDate(e.getDate()+1);return ["BEGIN:VEVENT",`UID:${uid}@emergency-card`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(e)}`,`RRULE:FREQ=YEARLY;${rule}`,"SUMMARY:Check emergency kit and wallet cards","DESCRIPTION:Clocks change today. Check water\\, food\\, cash\\, meds and the power bank. If a phone number changed\\, reprint your home sheet and wallet cards.","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Check emergency kit and wallet cards","TRIGGER:PT10H","END:VALARM","END:VEVENT"].join("\r\n")};
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Emergency Wallet Card Maker//EN","CALSCALE:GREGORIAN",ev("spring",next(2,2),"BYMONTH=3;BYDAY=2SU"),ev("fall",next(10,1),"BYMONTH=11;BYDAY=1SU"),"END:VCALENDAR",""].join("\r\n");
+}
+window.__ics=ics;
+const anchorSave=(blob,fn)=>{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+
 (async()=>{
   let dl=null;
   try{dl=await window.claude?.use?.("downloads")}catch(e){dl=null}
   const own=!window.claude;
-  if(!dl&&!own)return;
+  if(own){
+    $("offlineNote").hidden=false;
+    if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+  if(!dl&&!own){$("ics").closest(".rem").hidden=true;return}
   const b=$("dl");b.hidden=false;
   if(own){$("pr").hidden=false;$("pr").addEventListener("click",()=>print())}
-  $("msg").textContent="Two pages: a home sheet and wallet cards. Print at 100% or \u201cActual size\u201d.";
+  if(!/Loaded/.test($("msg").textContent))$("msg").textContent="You get a home sheet and wallet cards. Print at 100% or \u201cActual size\u201d.";
+  $("ics").addEventListener("click",async()=>{
+    const blob=new Blob([ics()],{type:"text/calendar"});
+    try{
+      if(dl)await dl.save({filename:"emergency-kit-reminder.ics",data:blob});else anchorSave(blob,"emergency-kit-reminder.ics");
+      $("msg").textContent="Reminder file saved. Open it to add the two yearly reminders to your calendar.";
+    }catch(e){$("msg").textContent=e&&e.code==="declined"?"Reminder cancelled.":"The reminder didn't save."}
+  });
   let ready=null;
   const canShare=f=>{try{return touch.matches&&!!navigator.canShare&&navigator.canShare({files:[f]})}catch(_){return false}};
   const idle=()=>{ready=null;b.textContent="Download PDF"};
@@ -519,7 +633,7 @@ window.__makePdf=makePdf;
       if(dl){await dl.save({filename:fn,data:blob});$("msg").textContent="Saved. Print the PDF at 100% or \u201cActual size\u201d.";b.textContent="Download PDF";return}
       const file=new File([blob],fn,{type:"application/pdf"});
       if(canShare(file)){ready=file;b.textContent="Save or share PDF";$("msg").textContent="Your PDF is ready. Tap Save or share PDF, then choose Save to Files, Print or an app.";b.focus();return}
-      const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+      anchorSave(blob,fn);
       $("msg").textContent="Saved to your downloads. Print it at 100% or \u201cActual size\u201d.";b.textContent="Download PDF";
     }catch(e){
       $("msg").textContent=e&&e.code==="declined"?"Download cancelled.":"The PDF didn't save. You can still use Print.";b.textContent="Download PDF";

@@ -61,6 +61,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .tog input{width:20px;height:20px;accent-color:var(--acc)}
 .count{font-size:14px;margin:8px 0 0;color:var(--mute)}
 .count.full{color:var(--acc);font-weight:600}
+.cr{margin-top:12px}
 .link{background:none;border:0;color:var(--acc);font:600 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
 <main>
@@ -98,12 +99,18 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <div class="list" id="accList"></div>
     <button type="button" class="link" id="all" aria-expanded="false" aria-controls="accList">Show all 28</button>
     <p class="count" id="count" aria-live="polite"></p>
-    <p class="hint" style="margin-top:14px">Not listed? Add up to three of your own.</p>
-    <div class="g2">
-      <div><label for="c1n">Name<span class="sr"> of other account 1</span></label><input type="text" autocapitalize="words" id="c1n"></div><div><label for="c1p">Phone<span class="sr"> of other account 1</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c1p"></div>
-      <div><label for="c2n">Name<span class="sr"> of other account 2</span></label><input type="text" autocapitalize="words" id="c2n"></div><div><label for="c2p">Phone<span class="sr"> of other account 2</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c2p"></div>
-      <div><label for="c3n">Name<span class="sr"> of other account 3</span></label><input type="text" autocapitalize="words" id="c3n"></div><div><label for="c3p">Phone<span class="sr"> of other account 3</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c3p"></div>
+    <div id="custRows">
+      <div class="g2 cr" id="cr1" hidden>
+        <div><label for="c1n">Bank or company<span class="sr"> 1</span></label><input type="text" autocapitalize="words" id="c1n"></div><div><label for="c1p">Phone<span class="sr"> for bank or company 1</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c1p"></div>
+      </div>
+      <div class="g2 cr" id="cr2" hidden>
+        <div><label for="c2n">Bank or company<span class="sr"> 2</span></label><input type="text" autocapitalize="words" id="c2n"></div><div><label for="c2p">Phone<span class="sr"> for bank or company 2</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c2p"></div>
+      </div>
+      <div class="g2 cr" id="cr3" hidden>
+        <div><label for="c3n">Bank or company<span class="sr"> 3</span></label><input type="text" autocapitalize="words" id="c3n"></div><div><label for="c3p">Phone<span class="sr"> for bank or company 3</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c3p"></div>
+      </div>
     </div>
+    <button type="button" class="link" id="addBank" aria-controls="custRows">+ Add a bank that isn't listed</button>
   </fieldset>
 
   <fieldset>
@@ -135,7 +142,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <p class="hint" style="margin-top:10px">Skip member IDs and account numbers. If the card is lost, those could be misused.</p>
   </fieldset>
 
-  <div><button type="button" class="link" id="reset">Start over</button></div>
+  <div><button type="button" class="link" id="startOver">Start over</button></div>
 </form>
 
 <style>
@@ -276,7 +283,7 @@ const HOME_MAX=18, CARD_MAX=8;
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=i=>($(i)?.value||"").trim();
-let showAll=false;
+let showAll=false, custShown=0;
 
 $("accList").innerHTML=ACC.map((a,i)=>`<label class="opt" data-n="${esc(a[0].toLowerCase())}"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label>`).join("");
 
@@ -416,7 +423,13 @@ function scale(){
 }
 const ro=new ResizeObserver(scale);ro.observe($("pv1"));
 
+function custSync(){
+  for(let k=3;k>custShown;k--)if(val("c"+k+"n")||val("c"+k+"p")){custShown=k;break}
+  [1,2,3].forEach(k=>$("cr"+k).hidden=k>custShown);
+  const ab=$("addBank");ab.hidden=custShown>=3;ab.textContent=custShown?"+ Add another":"+ Add a bank that isn't listed";
+}
 function render(){
+  custSync();
   $("llBox").hidden=!$("llOn").checked;
   $("pwBox").hidden=$("power").value!=="other";
   const q=val("q").toLowerCase();
@@ -438,6 +451,7 @@ function render(){
   scale();
 }
 
+$("addBank").addEventListener("click",()=>{custShown=Math.min(3,custShown+1);custSync();$("c"+custShown+"n").focus()});
 $("all").addEventListener("click",()=>{showAll=!showAll;$("all").textContent=showAll?"Show fewer":"Show all 28";$("all").setAttribute("aria-expanded",showAll);render()});
 $("f").addEventListener("input",render);
 $("f").addEventListener("change",render);
@@ -447,9 +461,9 @@ const touch=matchMedia("(pointer:coarse)");
 document.addEventListener("focusin",e=>{if(touch.matches&&e.target.matches("#f input:not([type=checkbox]),#f select"))document.body.classList.add("typing")});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches?.("#f input:not([type=checkbox]),#f select"))document.body.classList.remove("typing")},50));
 let armed=0;
-$("reset").addEventListener("click",()=>{
-  if(Date.now()-armed>4000){armed=Date.now();$("reset").textContent="Tap again to clear";$("msg").textContent="Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("reset").textContent="Start over"},4100);return}
-  armed=0;$("f").reset();showAll=false;$("all").textContent="Show all 28";$("reset").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
+$("startOver").addEventListener("click",()=>{
+  if(Date.now()-armed>4000){armed=Date.now();$("startOver").textContent="Tap again to clear";$("msg").textContent="Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("startOver").textContent="Start over"},4100);return}
+  armed=0;HTMLFormElement.prototype.reset.call($("f"));showAll=false;custShown=0;$("all").textContent="Show all 28";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
 });
 
 const dirty=()=>[...document.querySelectorAll("#f input,#f select")].some(e=>e.type==="checkbox"?e.checked:e.type!=="search"&&e.value);

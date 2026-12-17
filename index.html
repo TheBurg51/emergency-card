@@ -7,9 +7,10 @@
 <meta name="apple-mobile-web-app-title" content="Emergency Card">
 <meta name="theme-color" content="#b4380c">
 <title>Emergency wallet card maker</title>
-<meta name="claude:search" content="A tool for making a household emergency plan and a matching wallet card. You pick your banks and card companies from a list of official customer service numbers, type in contacts, pharmacy, doctor and insurance, and get a two-page PDF: a one-page plan for the fridge and two fold-once wallet cards to cut out. Works like a form beside a live print preview.">
+<meta name="claude:search" content="A tool for making a household emergency plan and a matching wallet card. You pick your banks and card companies from a list of official customer service numbers, type in contacts, pharmacy, doctor and insurance, and get a two-page PDF: a one-page plan for the fridge and two fold-once wallet cards to cut out. Works like a form beside a live print preview, on phones and computers.">
 <link rel="icon" href="icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -18,6 +19,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.1;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -66,25 +69,25 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   <fieldset>
     <legend>You</legend>
     <label for="name">Your name, or the household's</label>
-    <input type="text" id="name">
+    <input type="text" autocapitalize="words" id="name">
   </fieldset>
 
   <fieldset>
     <legend>People</legend>
     <p class="hint">Someone outside your state is best for the out-of-area contact, since outages are often regional.</p>
     <div class="g2">
-      <div><label for="oName">Out-of-area contact</label><input type="text" id="oName"></div>
+      <div><label for="oName">Out-of-area contact</label><input type="text" autocapitalize="words" id="oName"></div>
       <div><label for="oPhone">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="oPhone"></div>
-      <div><label for="lName">Local contact</label><input type="text" id="lName"></div>
+      <div><label for="lName">Local contact</label><input type="text" autocapitalize="words" id="lName"></div>
       <div><label for="lPhone">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="lPhone"></div>
-      <div><label for="meet">Meeting spot near home</label><input type="text" id="meet"></div>
-      <div><label for="meet2">Backup spot</label><input type="text" id="meet2"></div>
+      <div><label for="meet">Meeting spot near home</label><input type="text" autocapitalize="words" id="meet"></div>
+      <div><label for="meet2">Backup spot</label><input type="text" autocapitalize="words" id="meet2"></div>
     </div>
     <p class="hint" style="margin:16px 0 10px">Household members (home sheet only)</p>
     <div class="g2">
-      <div><label for="h1n">Name</label><input type="text" id="h1n"></div><div><label for="h1p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h1p"></div>
-      <div><label for="h2n">Name</label><input type="text" id="h2n"></div><div><label for="h2p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h2p"></div>
-      <div><label for="h3n">Name</label><input type="text" id="h3n"></div><div><label for="h3p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h3p"></div>
+      <div><label for="h1n">Name<span class="sr"> of household member 1</span></label><input type="text" autocapitalize="words" id="h1n"></div><div><label for="h1p">Phone<span class="sr"> of household member 1</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h1p"></div>
+      <div><label for="h2n">Name<span class="sr"> of household member 2</span></label><input type="text" autocapitalize="words" id="h2n"></div><div><label for="h2p">Phone<span class="sr"> of household member 2</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h2p"></div>
+      <div><label for="h3n">Name<span class="sr"> of household member 3</span></label><input type="text" autocapitalize="words" id="h3n"></div><div><label for="h3p">Phone<span class="sr"> of household member 3</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="h3p"></div>
     </div>
   </fieldset>
 
@@ -93,13 +96,13 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <p class="hint">Search and tick the ones you use. The home sheet lists them all; the wallet card fits 8. Numbers are each company's main customer service line, and the number on the back of your own card always wins.</p>
     <input type="search" id="q" placeholder="Search, e.g. Chase" aria-label="Search banks and card companies">
     <div class="list" id="accList"></div>
-    <button type="button" class="link" id="all" aria-expanded="false">Show all 28</button>
-    <p class="count" id="count"></p>
+    <button type="button" class="link" id="all" aria-expanded="false" aria-controls="accList">Show all 28</button>
+    <p class="count" id="count" aria-live="polite"></p>
     <p class="hint" style="margin-top:14px">Not listed? Add up to three of your own.</p>
     <div class="g2">
-      <div><label for="c1n">Name</label><input type="text" id="c1n"></div><div><label for="c1p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c1p"></div>
-      <div><label for="c2n">Name</label><input type="text" id="c2n"></div><div><label for="c2p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c2p"></div>
-      <div><label for="c3n">Name</label><input type="text" id="c3n"></div><div><label for="c3p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c3p"></div>
+      <div><label for="c1n">Name<span class="sr"> of other account 1</span></label><input type="text" autocapitalize="words" id="c1n"></div><div><label for="c1p">Phone<span class="sr"> of other account 1</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c1p"></div>
+      <div><label for="c2n">Name<span class="sr"> of other account 2</span></label><input type="text" autocapitalize="words" id="c2n"></div><div><label for="c2p">Phone<span class="sr"> of other account 2</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c2p"></div>
+      <div><label for="c3n">Name<span class="sr"> of other account 3</span></label><input type="text" autocapitalize="words" id="c3n"></div><div><label for="c3p">Phone<span class="sr"> of other account 3</span></label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c3p"></div>
     </div>
   </fieldset>
 
@@ -113,25 +116,26 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
       <option value="other">Other</option>
     </select>
     <div class="g2" id="pwBox" hidden style="margin-top:12px">
-      <div><label for="pwN">Power company</label><input type="text" id="pwN"></div><div><label for="pwP">Its outage line</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="pwP"></div>
+      <div><label for="pwN">Power company</label><input type="text" autocapitalize="words" id="pwN"></div><div><label for="pwP">Its outage line</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="pwP"></div>
     </div>
     <div class="g2" style="margin-top:12px">
-      <div><label for="phN">Pharmacy</label><input type="text" id="phN" placeholder="e.g. CVS, Main St"></div><div><label for="phP">Pharmacy phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="phP"></div>
-      <div><label for="drN">Doctor</label><input type="text" id="drN"></div><div><label for="drP">Doctor phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="drP"></div>
-      <div><label for="inN">Health insurance</label><input type="text" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
+      <div><label for="phN">Pharmacy</label><input type="text" autocapitalize="words" id="phN" placeholder="e.g. CVS, Main St"></div><div><label for="phP">Pharmacy phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="phP"></div>
+      <div><label for="drN">Doctor</label><input type="text" autocapitalize="words" id="drN"></div><div><label for="drP">Doctor phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="drP"></div>
+      <div><label for="inN">Health insurance</label><input type="text" autocapitalize="words" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
     </div>
     <label class="tog"><input type="checkbox" id="llOn">Add a landlord line</label>
     <div class="g2" id="llBox" hidden style="margin-top:12px">
-      <div><label for="llN">Landlord</label><input type="text" id="llN"></div><div><label for="llP">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="llP"></div>
+      <div><label for="llN">Landlord</label><input type="text" autocapitalize="words" id="llN"></div><div><label for="llP">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="llP"></div>
     </div>
     <div style="margin-top:12px;display:grid;gap:12px">
       <div><label for="meds">Medications</label><input type="text" id="meds"></div>
       <div><label for="allg">Allergies</label><input type="text" id="allg"></div>
-      <div><label for="docs">Documents kept at (home sheet only)</label><input type="text" id="docs"></div>
+      <div><label for="docs">Documents kept at (home sheet only)</label><input type="text" autocapitalize="words" id="docs"></div>
     </div>
     <p class="hint" style="margin-top:10px">Skip member IDs and account numbers. If the card is lost, those could be misused.</p>
   </fieldset>
 
+  <div><button type="button" class="link" id="reset">Start over</button></div>
 </form>
 
 <style>
@@ -145,14 +149,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 :root[data-theme=dark] .primary{color:#1a0a03}
 .primary:disabled{opacity:.6;cursor:wait}
 .msg{font-size:14px;color:var(--mute);margin:0;flex-basis:100%}
-#reset{margin-left:auto;padding:10px 4px}
 @media(max-width:900px){
+  html{scroll-padding-bottom:140px}
+  body.typing .bar{display:none}
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .bar .primary,.bar .second{flex:1 1 0;padding:0 12px}
   .bar .btns{flex:1 1 100%}
   .msg{font-size:12.5px;line-height:1.35}
-  #reset{padding:10px 0}
 }
+@media(max-width:900px) and (max-height:500px){.bar{position:static;box-shadow:none;border:0;padding:0}main{padding-bottom:48px}html{scroll-padding-bottom:0}}
 .stage{background:var(--band);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .stage h2{font-size:15px;font-weight:700}
 .pg{overflow:hidden;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
@@ -164,15 +169,15 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
     <div class="btns">
       <button type="button" class="primary" id="dl" hidden>Download PDF</button>
       <button type="button" class="second" id="pr" hidden>Print</button>
-      <button type="button" class="link" id="reset">Start over</button>
     </div>
     <p class="msg" id="msg" role="status">To print, use your browser's Print (Ctrl+P or Cmd+P). Set scale to 100% or "Actual size".</p>
   </div>
   <div class="stage">
-    <h2>Page 1: home sheet</h2>
-    <div class="pg" id="pv1"><div></div></div>
-    <h2>Page 2: wallet cards</h2>
-    <div class="pg" id="pv2"><div></div></div>
+    <p class="sr">The preview below is a picture of the printout. It shows the same information as the form.</p>
+    <h2 aria-hidden="true">Page 1: home sheet</h2>
+    <div class="pg" id="pv1" aria-hidden="true"><div></div></div>
+    <h2 aria-hidden="true">Page 2: wallet cards</h2>
+    <div class="pg" id="pv2" aria-hidden="true"><div></div></div>
   </div>
   <p class="how">Put page 1 on the fridge or with your emergency supplies. Cut out the wallet cards on page 2 and fold each in half: one for your wallet, one for the car or a go-bag. Numbers checked December 2026.</p>
 </section>
@@ -438,9 +443,12 @@ $("f").addEventListener("input",render);
 $("f").addEventListener("change",render);
 $("f").addEventListener("submit",e=>e.preventDefault());
 
+const touch=matchMedia("(pointer:coarse)");
+document.addEventListener("focusin",e=>{if(touch.matches&&e.target.matches("#f input:not([type=checkbox]),#f select"))document.body.classList.add("typing")});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches?.("#f input:not([type=checkbox]),#f select"))document.body.classList.remove("typing")},50));
 let armed=0;
 $("reset").addEventListener("click",()=>{
-  if(Date.now()-armed>4000){armed=Date.now();$("reset").textContent="Tap again to clear";setTimeout(()=>{if(Date.now()-armed>=4000)$("reset").textContent="Start over"},4100);return}
+  if(Date.now()-armed>4000){armed=Date.now();$("reset").textContent="Tap again to clear";$("msg").textContent="Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("reset").textContent="Start over"},4100);return}
   armed=0;$("f").reset();showAll=false;$("all").textContent="Show all 28";$("reset").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
 });
 
@@ -478,18 +486,30 @@ window.__makePdf=makePdf;
   const b=$("dl");b.hidden=false;
   if(own){$("pr").hidden=false;$("pr").addEventListener("click",()=>print())}
   $("msg").textContent="Two pages: a home sheet and wallet cards. Print at 100% or \u201cActual size\u201d.";
+  let ready=null;
+  const canShare=f=>{try{return touch.matches&&!!navigator.canShare&&navigator.canShare({files:[f]})}catch(_){return false}};
+  const idle=()=>{ready=null;b.textContent="Download PDF"};
+  $("f").addEventListener("input",()=>{if(ready)idle()});
   b.addEventListener("click",async()=>{
+    if(ready){
+      const f=ready;
+      try{await navigator.share({files:[f],title:"Emergency plan"});$("msg").textContent="Done. Print the PDF at 100% or \u201cActual size\u201d."}
+      catch(e){$("msg").textContent=e&&e.name==="AbortError"?"Cancelled. Tap Save or share PDF to try again.":"Couldn't open the share sheet. You can still use Print.";if(e&&e.name==="AbortError")return}
+      idle();return;
+    }
     const nm=(val("name")||"my").replace(/[^A-Za-z0-9 ]+/g,"").trim().replace(/\s+/g,"-")||"my";
-    b.disabled=true;b.textContent="Making PDF\u2026";
+    b.disabled=true;b.textContent="Making PDF\u2026";$("msg").textContent="Making your PDF\u2026";
     try{
       const blob=await makePdf();
       const fn=`${nm}-emergency-plan.pdf`;
-      if(dl)await dl.save({filename:fn,data:blob});
-      else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-      $("msg").textContent="Saved. Print the PDF at 100% or \u201cActual size\u201d.";
+      if(dl){await dl.save({filename:fn,data:blob});$("msg").textContent="Saved. Print the PDF at 100% or \u201cActual size\u201d.";b.textContent="Download PDF";return}
+      const file=new File([blob],fn,{type:"application/pdf"});
+      if(canShare(file)){ready=file;b.textContent="Save or share PDF";$("msg").textContent="Your PDF is ready. Tap Save or share PDF, then choose Save to Files, Print or an app.";b.focus();return}
+      const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+      $("msg").textContent="Saved to your downloads. Print it at 100% or \u201cActual size\u201d.";b.textContent="Download PDF";
     }catch(e){
-      $("msg").textContent=e&&e.code==="declined"?"Download cancelled.":"The PDF didn't save. You can still print with Ctrl+P or Cmd+P.";
-    }finally{b.disabled=false;b.textContent="Download PDF"}
+      $("msg").textContent=e&&e.code==="declined"?"Download cancelled.":"The PDF didn't save. You can still use Print.";b.textContent="Download PDF";
+    }finally{b.disabled=false}
   });
 })();
 }

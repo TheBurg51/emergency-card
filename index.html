@@ -45,6 +45,31 @@ header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
 </header>
 
 <style>
+.why{padding:24px max(5vw,16px) 8px}
+.why h2{font-size:clamp(24px,3.4vw,30px);font-weight:800;margin:0 0 14px}
+.whyg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1240px}
+@media(min-width:640px){.whyg{grid-template-columns:repeat(2,minmax(0,1fr))}.whyg div:last-child{grid-column:1/-1}}
+@media(min-width:900px){.whyg{grid-template-columns:repeat(6,minmax(0,1fr))}.whyg div{grid-column:span 2}.whyg div:nth-child(n+4){grid-column:span 3}}
+@media(min-width:1150px){.whyg{grid-template-columns:repeat(5,minmax(0,1fr))}.whyg div,.whyg div:nth-child(n+4){grid-column:auto}}
+.whyg div{background:var(--band);border-radius:12px;padding:16px 18px}
+.whyg h3{margin:0 0 6px;font-size:19px;line-height:1.3;font-weight:800}
+.whyg p{margin:0;font-size:17px;line-height:1.5}
+.why .src{font-size:15px;color:var(--mute);margin:14px 0 0;max-width:80ch}
+.why .src a{color:var(--acc);font-weight:600}
+</style>
+<section class="why" aria-labelledby="whyH">
+  <h2 id="whyH">Why You Need It</h2>
+  <div class="whyg">
+    <div><h3>Your phone can die or get lost.</h3><p>Most of us don't know our family's numbers by heart anymore. If your phone is dead, broken or lost, this card still has them.</p></div>
+    <div><h3>Outages happen.</h3><p>Storms, power failures and cyberattacks can knock out phones, internet and card readers. In 2024, Hurricane Helene left more than 1.3 million Duke Energy customers in the Carolinas without power.</p></div>
+    <div><h3>Your money may be hard to reach.</h3><p>If your bank's app or your card stops working, you'll need the bank's phone number, and you can't look it up without the internet.</p></div>
+    <div><h3>Your family can find each other.</h3><p>A meeting spot and an out-of-state contact mean everyone knows where to go and who to call if you get separated.</p></div>
+    <div><h3>Help can reach you faster.</h3><p>Your medicines, allergies, doctor and insurance are all in one place for a doctor, pharmacist or first responder.</p></div>
+  </div>
+  <p class="src">FEMA's Ready.gov advises keeping a copy of your contact plan in your wallet or purse and posting one at home, like on the fridge. Sources: <a href="https://www.ready.gov/sites/default/files/2021-02/family-emergency-communication-plan.pdf" target="_blank" rel="noopener">Ready.gov family communication plan</a>, <a href="https://investors.duke-energy.com/news/news-details/2024/Duke-Energy-begins-power-restoration-efforts-in-Carolinas-after-Helene-causes-1.7-million-customer-outages-and-historic-flooding-multiday-outages-expected/default.aspx" target="_blank" rel="noopener">Duke Energy on Hurricane Helene</a>.</p>
+</section>
+
+<style>
 main{display:grid;grid-template-columns:minmax(440px,1fr) minmax(0,600px);gap:32px;padding:24px max(5vw,16px) 48px;align-items:start}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);padding-bottom:150px}}
 form{display:flex;flex-direction:column;gap:28px}

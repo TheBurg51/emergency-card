@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emergency Card">
+<meta name="theme-color" content="#b4380c">
+<title>Emergency wallet card maker</title>
+<meta name="claude:search" content="A tool for making a printable, foldable emergency wallet card. You pick your banks and card companies from a list of official customer service numbers, type in your contacts, pharmacy, doctor and insurance, and get a Letter-size sheet with two credit-card-size accordion cards to cut out. Works like a form beside a live print preview, with a PDF download.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#555,#b5b5b5);--line:light-dark(#d4d4d4,#3a3a3a);--field:light-dark(#fff,#1e1e1e);--acc:light-dark(#b4380c,#ff8a5c);--band:light-dark(#f4efe9,#1c1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px max(5vw,16px) 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.01em}
+header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
+</style>
+<header>
+  <h1>Emergency wallet card maker</h1>
+  <p>Pick your banks, fill in what you know, and print. You get two cards that fold down to credit-card size. Anything you leave blank prints as a line to fill in by pen. Nothing you type is saved or sent anywhere; it stays in this browser tab.</p>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(0,760px);gap:32px;padding:24px max(5vw,16px) 48px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+form{display:flex;flex-direction:column;gap:22px}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0}
+legend{font-weight:800;padding:0 6px;font-size:17px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=tel],input[type=search],select{width:100%;font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+.list{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.opt:last-child{border-bottom:0}
+.opt input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.opt span{flex:1}
+.opt b{flex:none;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
+.count{font-size:14px;margin:8px 0 0;color:var(--mute)}
+.count.full{color:var(--acc);font-weight:600}
+</style>
+<main>
+<form id="f" autocomplete="off">
+
+  <fieldset>
+    <legend>You</legend>
+    <label for="name">Name on the card</label>
+    <input type="text" id="name">
+  </fieldset>
+
+  <fieldset>
+    <legend>People</legend>
+    <p class="hint">Someone outside your state is best for the out-of-area contact, since outages are often regional.</p>
+    <div class="g2">
+      <div><label for="oName">Out-of-area contact</label><input type="text" id="oName"></div>
+      <div><label for="oPhone">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="oPhone"></div>
+      <div><label for="lName">Local contact</label><input type="text" id="lName"></div>
+      <div><label for="lPhone">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="lPhone"></div>
+      <div><label for="meet">Meeting spot</label><input type="text" id="meet"></div>
+      <div><label for="meet2">Backup spot</label><input type="text" id="meet2"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Banks, cards and accounts</legend>
+    <p class="hint">Tick the ones you use. Up to 10 fit on the card. Numbers are each company's main customer service line; the number on the back of your own card always wins.</p>
+    <input type="search" id="q" placeholder="Search, e.g. Chase" aria-label="Search banks and card companies">
+    <div class="list" id="accList"></div>
+    <p class="count" id="count"></p>
+    <p class="hint" style="margin-top:14px">Not listed? Add up to three of your own.</p>
+    <div class="g2">
+      <div><label for="c1n">Name</label><input type="text" id="c1n"></div><div><label for="c1p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c1p"></div>
+      <div><label for="c2n">Name</label><input type="text" id="c2n"></div><div><label for="c2p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c2p"></div>
+      <div><label for="c3n">Name</label><input type="text" id="c3n"></div><div><label for="c3p">Phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="c3p"></div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Services and health</legend>
+    <label for="power">Power company</label>
+    <select id="power">
+      <option value="">Leave blank to write in</option>
+      <option value="dep">Duke Energy Progress (Raleigh, eastern NC)</option>
+      <option value="dec">Duke Energy Carolinas (Charlotte, western NC)</option>
+      <option value="other">Other (type below)</option>
+    </select>
+    <div class="g2" style="margin-top:12px">
+      <div><label for="pwN">Other power company</label><input type="text" id="pwN"></div><div><label for="pwP">Its outage line</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="pwP"></div>
+      <div><label for="phN">Pharmacy</label><input type="text" id="phN" placeholder="e.g. CVS, Main St"></div><div><label for="phP">Pharmacy phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="phP"></div>
+      <div><label for="drN">Doctor</label><input type="text" id="drN"></div><div><label for="drP">Doctor phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="drP"></div>
+      <div><label for="inN">Health insurance</label><input type="text" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
+    </div>
+    <label class="opt" style="border:1px solid var(--line);border-radius:8px;margin-top:12px"><input type="checkbox" id="llOn"><span>Add a landlord line</span></label>
+    <div class="g2" id="llBox" hidden style="margin-top:12px">
+      <div><label for="llN">Landlord</label><input type="text" id="llN"></div><div><label for="llP">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="llP"></div>
+    </div>
+    <div style="margin-top:12px;display:grid;gap:12px">
+      <div><label for="meds">Medications</label><input type="text" id="meds"></div>
+      <div><label for="allg">Allergies</label><input type="text" id="allg"></div>
+      <div><label for="docs">Documents kept at</label><input type="text" id="docs"></div>
+    </div>
+    <p class="hint" style="margin-top:10px">Skip member IDs and account numbers. If the card is lost, those could be misused.</p>
+  </fieldset>
+
+</form>
+
+<style>
+.side{display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#1a0a03}}
+:root[data-theme=dark] button{color:#1a0a03}
+#pr{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.msg{font-size:14px;color:var(--mute);margin:0}
+.stage{background:var(--band);border-radius:12px;padding:20px;overflow-x:auto}
+.stage .strips{justify-content:flex-start}
+.stage .strips{gap:24px}
+.how{font-size:14px;color:var(--mute);margin:0}
+</style>
+<section class="side" aria-label="Preview">
+  <div class="bar">
+    <button type="button" id="dl" hidden>Download PDF</button>
+    <button type="button" id="pr" hidden>Print</button>
+    <p class="msg" id="msg">To print, use your browser's Print (Ctrl+P or Cmd+P). Only the card sheet prints. Set scale to 100% or "Actual size".</p>
+  </div>
+  <div class="stage"><div id="preview"></div></div>
+  <p class="how">Cut along the solid border, then fold back and forth on the dashed lines like an accordion. Use card stock if you have it, or cover with clear packing tape. Numbers checked December 2026.</p>
+</section>
+</main>
+
+<div id="printSheet"></div>
+
+<style id="sheetCss">
+.sh{width:816px;height:1056px;box-sizing:border-box;padding:32px 52px;font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#fff;display:flex;flex-direction:column;gap:14px}
+.sh h1{margin:0;font-size:24px;font-weight:800}
+.sh .sub{margin:4px 0 0;font-size:13px;color:#3a3a3a}
+.sh .top{display:flex;justify-content:space-between;align-items:flex-end}
+.sh .key{font-size:12px;color:#3a3a3a;text-align:right;line-height:18px}
+.strips{display:flex;justify-content:center;gap:64px;flex-wrap:wrap}
+.strip{border:1.5px solid #1a1a1a;width:327px;background:#fff;color:#1a1a1a;font-family:Inter,system-ui,sans-serif;flex:none}
+.panel{width:324px;height:204px;box-sizing:border-box;padding:10px 14px;border-bottom:1.5px dashed #767676;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.panel:last-child{border-bottom:none}
+.ph{margin:0 0 2px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b4380c}
+.row{height:24px;flex:none;border-bottom:1px solid #8a8a8a;font-size:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding-bottom:2px;box-sizing:border-box;color:#3a3a3a;white-space:nowrap;overflow:hidden}
+.row b{font-weight:600;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis}
+.row .l{overflow:hidden;text-overflow:ellipsis}
+.row .l.v{color:#1a1a1a}
+.sv{gap:0}.sv .row{height:21px}.sv .row:first-of-type{height:20px}.sv.s7 .row,.sv.s7 .row:first-of-type{height:23px}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;font-size:12px;line-height:15px;color:#1a1a1a}
+.acc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc b{font-weight:600}
+.li{font-size:12px;line-height:17px;margin:0;color:#1a1a1a}
+.bx{display:inline-block;width:10px;height:10px;border:1.5px solid #1a1a1a;margin-right:6px;vertical-align:-1px}
+.c1{justify-content:space-between;border-top:8px solid #1a1a1a}
+.c2{justify-content:space-between;background:#b4380c;color:#fff;border-bottom-color:#fff}
+.tag{font-size:12px;font-weight:600;letter-spacing:.12em}
+.big{font-size:30px;font-weight:800;line-height:32px;margin-top:4px}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:7px;column-gap:8px;font-size:12px;margin-top:4px}
+.sh .strips{gap:56px;flex-wrap:nowrap}
+.sh .foot{display:flex;gap:24px;font-size:12px;line-height:17px;color:#3a3a3a;border-top:1px solid #c4c4c4;padding-top:12px}
+.sh .foot div{flex:1}.sh .foot strong{color:#1a1a1a}
+#printSheet{display:none}
+@media print{
+  @page{size:letter;margin:0}
+  body>*:not(#printSheet){display:none!important}
+  body{background:#fff}
+  #printSheet{display:block}
+  .sh,.strip,.c2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+
+<script>
+{
+const ACC=[
+["Ally Bank","877-247-2559"],
+["American Express (cards)","800-528-4800"],
+["Bank of America","800-432-1000"],
+["Bank of America (credit cards)","800-421-2110"],
+["Capital One","877-383-4802"],
+["Capital One (credit cards)","800-227-4825"],
+["Charles Schwab","800-435-4000"],
+["Chase (bank)","800-935-9935"],
+["Chase (credit cards)","800-432-3117"],
+["Citi (bank)","800-374-9700"],
+["Citi (credit cards)","800-950-5114"],
+["Discover (cards)","800-347-2683"],
+["Fidelity","800-343-3548"],
+["Fidelity 401(k) / NetBenefits","800-835-5095"],
+["Fidelity HSA","800-544-3716"],
+["Marcus by Goldman Sachs","855-730-7283"],
+["Navy Federal Credit Union","888-842-6328"],
+["OnePay","855-830-6200"],
+["PNC","888-762-2265"],
+["SECU (NC State Employees')","888-732-8562"],
+["SoFi","855-456-7634"],
+["Truist","844-487-8478"],
+["U.S. Bank","800-872-2657"],
+["U.S. Bank (credit cards)","800-285-8585"],
+["USAA","800-531-8722"],
+["Vanguard","877-662-7447"],
+["Wells Fargo","800-869-3557"],
+["Wells Fargo (credit cards)","800-642-4720"]
+];
+const POWER={dep:["Duke Energy Progress outages","800-419-6356"],dec:["Duke Energy Carolinas outages","800-777-9898"]};
+const MAX=10;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val=i=>($(i)?.value||"").trim();
+
+$("accList").innerHTML=ACC.map((a,i)=>`<label class="opt" data-n="${esc(a[0].toLowerCase())}"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label>`).join("");
+
+const pair=(n,p,lbl)=> n||p
+  ? `<div class="row"><span class="l v">${esc(n||lbl)}</span>${p?`<b>${esc(p)}</b>`:""}</div>`
+  : `<div class="row"><span class="l">${lbl}</span></div>`;
+const one=(lbl,v)=> v
+  ? `<div class="row"><span class="l">${lbl}</span><b>${esc(v)}</b></div>`
+  : `<div class="row"><span class="l">${lbl}</span></div>`;
+
+function accounts(){
+  const out=[];
+  ACC.forEach((a,i)=>{if($("acc-"+i).checked)out.push(a)});
+  [1,2,3].forEach(k=>{const n=val("c"+k+"n"),p=val("c"+k+"p");if(n||p)out.push([n||"Other",p])});
+  return out;
+}
+
+function strips(){
+  const acc=accounts(),shown=acc.slice(0,MAX);
+  const accHtml=shown.length
+    ? `<div class="acc">${shown.map(a=>`<span>${esc(a[0])}</span><b>${esc(a[1]||"")}</b>`).join("")}</div>`
+    : ["Bank","Bank","Credit card","Credit card","Retirement / HSA","Other"].map(l=>`<div class="row"><span class="l">${l}</span></div>`).join("");
+  const pw=$("power").value;
+  const power=POWER[pw]?pair(POWER[pw][0],POWER[pw][1],""):pw==="other"?pair(val("pwN")&&val("pwN")+" outages",val("pwP"),"Power co. outages"):pair("","","Power co. outages");
+  const name=val("name");
+  return `<div class="strips">
+<div class="strip">
+ <div class="panel c1">
+  <div><div class="tag" style="color:#b4380c">CARD 1 OF 2</div><div class="big">EMERGENCY<br>CONTACTS</div></div>
+  <div class="row">${name?`<span class="l v" style="font-size:13px;font-weight:600">${esc(name)}</span>`:`<span class="l">Name</span>`}</div>
+  <div style="font-size:12px;display:flex;justify-content:space-between"><span>Life-threatening? Call 911</span><span>Unfold &darr;</span></div>
+ </div>
+ <div class="panel"><p class="ph">People</p>
+  ${pair(val("oName"),"","Out-of-area contact").replace('class="l v"','class="l v"')}
+  ${one("Phone",val("oPhone"))}
+  ${pair(val("lName"),"","Local contact")}
+  ${one("Phone",val("lPhone"))}
+  ${one("Meeting spot",val("meet"))}
+  ${one("Backup spot",val("meet2"))}
+ </div>
+ <div class="panel"><p class="ph">Banks, cards &amp; accounts</p>${accHtml}</div>
+ <div class="panel sv${$("llOn").checked?"":" s7"}"><p class="ph">Services &amp; health</p>
+  ${power}
+  ${pair(val("phN"),val("phP"),"Pharmacy")}
+  ${pair(val("drN"),val("drP"),"Doctor")}
+  ${pair(val("inN"),val("inP"),"Insurance")}
+  ${$("llOn").checked?pair(val("llN"),val("llP"),"Landlord"):""}
+  ${one("Medications",val("meds"))}
+  ${one("Allergies",val("allg"))}
+  ${one("Documents kept at",val("docs"))}
+ </div>
+</div>
+<div class="strip">
+ <div class="panel c2">
+  <div><div class="tag" style="color:#ffe2d3">CARD 2 OF 2</div><div class="big">IF SYSTEMS<br>GO DOWN</div></div>
+  <div style="font-size:13px;line-height:18px">Cyber attack or power outage plan. Be ready for 7 days, 72 hours at minimum.</div>
+  <div style="font-size:12px;text-align:right">Unfold &darr;</div>
+ </div>
+ <div class="panel"><p class="ph">First steps</p>
+  <p class="li">1. Confirm on the radio or official sites</p>
+  <p class="li">2. Switch to cash; don't panic-buy</p>
+  <p class="li">3. Phone on low power; text, don't call</p>
+  <p class="li">4. Check in with out-of-area contact</p>
+  <p class="li">5. Can't connect? Go to the meeting spot</p>
+  <p class="li">6. Check on neighbors</p>
+  <p class="li">7. Once back: review bank activity</p>
+ </div>
+ <div class="panel"><p class="ph">Kit check</p>
+  <div class="kit">${["Cash $100–200","Water, 7 gal","Food, 7 days","Meds, 7 days","Power bank","Flashlight","Tank half full","Document folder","Encrypted USB","Recovery codes"].map(t=>`<div><span class="bx"></span>${t}</div>`).join("")}</div>
+  <div class="row" style="margin-top:10px"><span class="l">Kit last checked</span></div>
+ </div>
+ <div class="panel"><p class="ph">Stay safe</p>
+  <p class="li">Outage texts, calls, emails: assume scam.</p>
+  <p class="li">Type bank and .gov addresses yourself.</p>
+  <p class="li">No internet? Use a car's AM/FM radio.</p>
+  <p class="li">Report fraud: reportfraud.ftc.gov</p>
+  <p class="li">Forward scam texts to 7726.</p>
+  <div class="row" style="margin-top:4px"><span class="l">Local radio station</span></div>
+ </div>
+</div>
+</div>`;
+}
+
+function sheet(){
+  return `<div class="sh">
+<div class="top"><div><h1>Emergency wallet cards</h1><p class="sub">Print at 100% (actual size). Fill in any blank lines with a pen.</p></div>
+<div class="key"><div><strong>Solid line</strong> = cut</div><div><strong>Dashed line</strong> = fold back and forth (accordion)</div></div></div>
+${strips()}
+<div class="foot"><div><strong>How to fold.</strong> Cut each card out along the solid border. Fold along the dashed lines like an accordion, so the cover ends up on top. It folds to 3.375 × 2.125 in, the size of a credit card.</div>
+<div><strong>Make it last.</strong> Use card stock if you have it, or laminate with clear packing tape. Check each number against the back of your cards, and update the card when a number changes.</div></div>
+</div>`;
+}
+
+function render(){
+  $("llBox").hidden=!$("llOn").checked;
+  const q=val("q").toLowerCase();
+  document.querySelectorAll("#accList .opt").forEach(o=>{o.hidden=q&&!o.dataset.n.includes(q)});
+  const n=accounts().length;
+  const full=n>=MAX;
+  ACC.forEach((a,i)=>{const c=$("acc-"+i);c.disabled=full&&!c.checked});
+  const cnt=$("count");
+  cnt.textContent=n>MAX?`${n} chosen, but only ${MAX} fit. Untick some, or the last ones won't print.`:`${n} of ${MAX} lines used`;
+  cnt.className="count"+(n>=MAX?" full":"");
+  $("preview").innerHTML=strips();
+  $("printSheet").innerHTML=sheet();
+}
+
+const fmt=v=>{let d=v.replace(/\D/g,"");if(d.length>10&&d[0]==="1")d=d.slice(1);d=d.slice(0,10);return d.length>6?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:d.length>3?`${d.slice(0,3)}-${d.slice(3)}`:d};
+$("f").addEventListener("input",e=>{const t=e.target;if(t.type!=="tel")return;const c=t.selectionStart??t.value.length,n=t.value.slice(0,c).replace(/\D/g,"").length,f=fmt(t.value);if(f===t.value)return;t.value=f;let i=0,k=0;while(i<f.length&&k<n){if(/\d/.test(f[i]))k++;i++}try{t.setSelectionRange(i,i)}catch(_){}},true);
+$("f").addEventListener("input",render);
+$("f").addEventListener("change",render);
+$("f").addEventListener("submit",e=>e.preventDefault());
+render();
+
+const load=src=>new Promise((ok,no)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+async function makePdf(){
+  if(!window.html2canvas)await load("js/html2canvas.min.js");
+  if(!window.jspdf)await load("js/jspdf.umd.min.js");
+  try{await document.fonts.ready}catch(_){}
+  const box=document.createElement("div");
+  box.style.cssText="position:absolute;left:-10000px;top:0;width:816px;background:#fff";
+  box.innerHTML=sheet();
+  document.body.appendChild(box);
+  try{
+    const cv=await window.html2canvas(box.firstElementChild,{scale:3,backgroundColor:"#ffffff",logging:false});
+    const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter",orientation:"portrait"});
+    pdf.addImage(cv.toDataURL("image/png"),"PNG",0,0,8.5,11,undefined,"FAST");
+    return pdf.output("blob");
+  }finally{box.remove()}
+}
+window.__makePdf=makePdf;
+(async()=>{
+  let dl=null;
+  try{dl=await window.claude?.use?.("downloads")}catch(e){dl=null}
+  const own=!window.claude;
+  if(!dl&&!own)return;
+  const b=$("dl");b.hidden=false;
+  if(own){$("pr").hidden=false;$("pr").addEventListener("click",()=>print())}
+  $("msg").textContent="You get a Letter-size PDF. Print it at 100% or \u201cActual size\u201d.";
+  b.addEventListener("click",async()=>{
+    const nm=(val("name")||"my").replace(/[^A-Za-z0-9 ]+/g,"").trim().replace(/\s+/g,"-")||"my";
+    b.disabled=true;b.textContent="Making PDF\u2026";
+    try{
+      const blob=await makePdf();
+      const fn=`${nm}-emergency-card.pdf`;
+      if(dl)await dl.save({filename:fn,data:blob});
+      else{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+      $("msg").textContent="Saved. Print the PDF at 100% or \u201cActual size\u201d.";
+    }catch(e){
+      $("msg").textContent=e&&e.code==="declined"?"Download cancelled.":"The PDF didn't save. You can still print with Ctrl+P or Cmd+P.";
+    }finally{b.disabled=false;b.textContent="Download PDF"}
+  });
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

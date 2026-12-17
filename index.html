@@ -78,6 +78,7 @@ header p{margin:12px 0 0;max-width:62ch;color:#e2eee6}
 .whyg .ic{width:54px;height:54px;border-radius:50%;background:var(--green);color:var(--sign);display:grid;place-items:center;margin-bottom:12px}
 .whyg .ic svg{width:30px;height:30px}
 .whyg h3{margin:0 0 6px;font-size:19px;line-height:1.3;font-weight:800}
+@media(max-width:639px){.whyg div{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;padding:16px;align-items:center}.whyg .ic{width:44px;height:44px;margin:0}.whyg .ic svg{width:24px;height:24px}.whyg h3{margin:0}.whyg p{grid-column:1/-1;margin-top:8px}}
 .whyg p{margin:0;font-size:17px;line-height:1.5}
 .why .src{font-size:15px;color:var(--mute);margin:14px 0 0;max-width:80ch}
 .why .src a{color:var(--acc);font-weight:600}
@@ -130,7 +131,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .mh .link{flex:none;padding:10px 0 10px 8px;font-size:16px}
 .rad{border:0;padding:0;margin:12px 0 0}
 .rad legend{padding:0;font-size:17px;font-weight:700;margin-bottom:4px}
-.rad label{display:flex;align-items:center;gap:12px;min-height:54px;font-weight:600;font-size:17px;margin:0;cursor:pointer}
+.rad label{display:flex;align-items:center;gap:12px;min-height:54px;padding:4px 0;font-weight:600;font-size:17px;margin:0;cursor:pointer}
 .rad input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .rad small{display:block;color:var(--mute);font-size:15px;font-weight:400;line-height:1.35}
 .ilink{color:var(--acc);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
@@ -245,6 +246,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .rem{border:2px solid var(--line);border-left:8px solid var(--sign);border-radius:10px;padding:14px 16px}
 .rem h2{font-size:20px;font-weight:800;margin-bottom:6px}
 .rem p{font-size:16px;color:var(--mute);margin:0 0 10px}
+@media(min-width:1001px){.side{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:16px 6px 16px 4px;margin-top:-16px;scrollbar-width:thin}}
 </style>
 <section class="side" aria-label="Preview and download">
   <div class="bar">
@@ -280,7 +282,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .hs .r{text-align:right;font-size:13px;line-height:20px}
 .hs .r b{font-size:15px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;height:560px}
-.hs h2{margin:0 0 2px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b4380c}
+.hs h2{margin:0 0 2px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0d4a2f}
 .sec{margin-bottom:16px}
 .hr{height:var(--rh,29px);border-bottom:1px solid #8a8a8a;font-size:var(--rf,14px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-bottom:3px;color:#3a3a3a;white-space:nowrap;overflow:hidden}
 .hr .l{overflow:hidden;text-overflow:ellipsis}
@@ -303,7 +305,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .wc{display:flex;border:1.5px solid #1a1a1a;width:651px;flex:none}
 .wp{width:324px;height:204px;padding:8px 12px;display:flex;flex-direction:column;overflow:hidden}
 .wp+.wp{border-left:1.5px dashed #767676}
-.wt{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800;letter-spacing:.06em;color:#b4380c;height:16px;flex:none}
+.wt{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800;letter-spacing:.06em;color:#0d4a2f;height:16px;flex:none}
 .wt span:last-child{color:#1a1a1a;letter-spacing:0}
 .wr{height:18px;flex:none;border-bottom:1px solid #8a8a8a;font-size:11.5px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding-bottom:1px;color:#3a3a3a;white-space:nowrap;overflow:hidden}
 .wr .l{overflow:hidden;text-overflow:ellipsis}

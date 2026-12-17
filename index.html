@@ -450,9 +450,35 @@ const INS=[
 ["Insurance companies","UnitedHealthcare Medicare supplement","800-523-5800","https://www.uhc.com/contact-us.html"]
 ];
 const insOptions=()=>`<option value="">Choose your insurance, or skip</option>`+[...new Set(INS.map(x=>x[0]))].map(g=>`<optgroup label="${g}">`+INS.map((x,i)=>x[0]===g?`<option value="${i}">${x[1]}</option>`:"").join("")+`</optgroup>`).join("")+`<option value="other">Not listed (type it in)</option>`;
+// cell phone companies and roadside services: group, name, phone, page where the number is listed (checked December 2026)
+const CELL=[
+["Major carriers","AT&T Wireless","800-331-0500","https://www.att.com/support/"],
+["Major carriers","T-Mobile","800-937-8997","https://www.t-mobile.com/contact-us"],
+["Major carriers","Verizon","800-922-0204","https://www.verizon.com/support/contact-us"],
+["Other providers","Boost Mobile","833-502-6678","https://www.boostmobile.com/support/contact-us"],
+["Other providers","Consumer Cellular","888-345-5509","https://www.consumercellular.com/contact"],
+["Other providers","Cricket Wireless","800-274-2538","https://www.cricketwireless.com/contactus"],
+["Other providers","Google Fi","844-825-5234","https://fi.google.com/about/support-simple"],
+["Other providers","Metro by T-Mobile","888-863-8768","https://www.metrobyt-mobile.com/contact-us"],
+["Other providers","Mint Mobile","800-683-7392","https://www.mintmobile.com/help/how-do-i-contact-mint-mobile/"],
+["Other providers","Spectrum Mobile","866-782-2681","https://www.spectrum.com/mobile/contact-spectrum-mobile"],
+["Other providers","Straight Talk","877-430-2355","https://www.straighttalk.com/support/contact"],
+["Other providers","Xfinity Mobile","888-936-4968","https://www.xfinity.com/support/articles/rights"]];
+const RSA=[
+["Roadside clubs","AAA","800-222-4357","https://roadside.aaa.com/Main"],
+["Roadside clubs","Allstate Roadside","800-347-8880","https://www.allstate.com/roadside-assistance"],
+["Through your car insurance","GEICO roadside","800-424-3426","https://www.geico.com/contact-us/"],
+["Through your car insurance","Nationwide roadside","800-421-3535","https://www.nationwide.com/personal/insurance/auto/coverages/types/roadside-assistance"],
+["Through your car insurance","Progressive roadside","800-776-4737","https://www.progressive.com/claims/roadside-assistance/"],
+["Through your car insurance","State Farm roadside","877-627-5757","https://www.statefarm.com/claims/get-roadside-assistance"],
+["Through your car insurance","USAA roadside","800-531-8555","https://www.usaa.com/support/insurance/claims/roadside-assistance/"]];
+const PICKS={cell:[CELL,"Cell phone company","Choose your cell phone company"],rsa:[RSA,"Roadside service","Choose your roadside service"]};
+const optsFrom=(L,first)=>`<option value="">${first}, or skip</option>`+[...new Set(L.map(x=>x[0]))].map(g=>`<optgroup label="${g}">`+L.map((x,i)=>x[0]===g?`<option value="${i}">${esc(x[1])}</option>`:"").join("")+`</optgroup>`).join("")+`<option value="other">Not listed (type it in)</option>`;
+// which extras go on the small wallet card first when many are turned on
+const CARD_EX=["Insurance 2","Cell phone","Roadside","Car insurance","Internet","Water","Vet"], CARD_EX_MAX=4;
 const POWER={dep:["Duke Energy Progress","800-419-6356"],dec:["Duke Energy Carolinas","800-777-9898"]};
 // optional service lines: id, toggle text, field label, row label on printouts
-const EXTRAS=[["in2","Second insurance, like a Medicare supplement or drug plan","Second insurance name","Insurance 2"],["ll","Landlord","Landlord","Landlord"],["car","Car insurance or roadside help","Car insurance or roadside","Car / roadside"],["wat","Water company","Water company","Water"],["net","Internet provider","Internet provider","Internet"],["vet","Vet","Vet","Vet"]];
+const EXTRAS=[["in2","Second insurance, like a Medicare supplement or drug plan","Second insurance name","Insurance 2"],["ll","Landlord","Landlord","Landlord"],["cell","Cell phone provider","Company name","Cell phone"],["car","Car insurance","Car insurance company","Car insurance"],["rsa","Roadside help, like AAA","Service name","Roadside"],["wat","Water company","Water company","Water"],["net","Internet provider","Internet provider","Internet"],["vet","Vet","Vet","Vet"]];
 const HOME_MAX=18, CARDS_PER_PAGE=3, KEY="ecm-v1";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -517,7 +543,9 @@ for(let k=1;k<=3;k++){
 Object.assign(HELP,{
  in2N:"Filled in when you choose above, or type it in.",in2P:"Use the number on the back of that plan's card if it's different.",
  llN:"Your landlord or the property manager's office.",llP:"Their phone number, from your lease or rent receipt.",
- carN:"Your car insurance company, or a roadside help service like AAA.",carP:"It's printed on your insurance card or roadside membership card.",
+ carN:"Your car insurance company, for reporting an accident or a claim.",carP:"It's printed on your car insurance card.",
+ rsaN:"Who you call for a tow, a flat tire or a dead battery, like AAA or the roadside line from your car insurance.",rsaP:"It's printed on your roadside membership card or your car insurance card. Many car insurers have a separate roadside number.",
+ cellN:"Your cell phone company. If your phone stops working or is lost, you can call them from another phone.",cellP:"Calling 611 only works from your own phone, so write the full number here.",
  watN:"The company or town office that sends your water bill.",watP:"The number on your water bill, for reporting problems.",
  netN:"The company for your internet, cable or home phone.",netP:"The support number on your bill.",
  vetN:"Your pet's veterinarian.",vetP:"The vet office's phone number."
@@ -543,6 +571,16 @@ Object.entries(HELP).forEach(([id,t])=>addHelp(id,t));
  box.prepend(w); $("in2Pick").setAttribute("aria-describedby","in2Pick-help");
 }
 $("inPick").setAttribute("aria-describedby","inPick-help");
+Object.entries(PICKS).forEach(([id,[L,lab,first]])=>{
+ const w=document.createElement("div"); w.style.gridColumn="1/-1";
+ w.innerHTML=`<label for="${id}Pick">${lab}</label><select id="${id}Pick">${optsFrom(L,first)}</select><p class="help" id="${id}Pick-help">Choose it to fill in its main number, or pick Not listed and type it in.</p><p class="help" id="${id}ChkWrap" hidden><a id="${id}Chk" class="ilink" target="_blank" rel="noopener">Check this number on their website</a></p>`;
+ $(id+"Box").prepend(w); $(id+"Pick").setAttribute("aria-describedby",id+"Pick-help");
+ $(id+"Pick").addEventListener("change",()=>{const v=$(id+"Pick").value,x=L[+v];
+  if(v==="other"){$(id+"N").value="";$(id+"P").value="";$(id+"N").focus()}else if(v!==""&&x){$(id+"N").value=x[1];$(id+"P").value=x[2]}
+  pickLinks();render();save()});
+});
+function pickLinks(){Object.entries(PICKS).forEach(([id,[L]])=>{const v=$(id+"Pick").value,x=L[+v],ok=v!==""&&v!=="other"&&x;
+ $(id+"ChkWrap").hidden=!ok; if(ok){$(id+"Chk").href=x[3];$(id+"Chk").setAttribute("aria-label",`Check the ${x[1]} number on its website`)}})}
 function pickIns(pre){
  const v=$(pre+"Pick").value;
  if(v==="other"){$(pre+"N").value="";$(pre+"P").value="";$(pre+"N").focus();return}
@@ -686,7 +724,7 @@ ${BAND}
 // adult wallet card; cardName = whose card; house = a roommate's card: shared house info only, personal lines left blank for a pen
 function adultCard(cardName,own,house){
   const P=id=>house?"":val(id);
-  const all=house?[]:accounts(), pw=power(), ex=extrasOn().filter(e=>e[0]!=="Landlord"&&(!house||HOUSE_EX.includes(e[0])));
+  const all=house?[]:accounts(), pw=power(), ex=extrasOn().filter(e=>e[0]!=="Landlord"&&(!house||HOUSE_EX.includes(e[0]))).sort((a,b)=>CARD_EX.indexOf(a[0])-CARD_EX.indexOf(b[0])).slice(0,CARD_EX_MAX);
   const ll=$("llOn").checked;
   // panel B: 188px inside; title 16, meds+allergies 36, extras 18 each, banks 15 each, "+N more" 14
   const room=188-16-36-ex.length*18;
@@ -799,7 +837,7 @@ function memSync(){
 const leadPages=()=>roomMode()?[houseSheet(),homeSheet()]:[homeSheet()];
 const allPages=()=>[...leadPages(),...walletPages()];
 function render(){
-  custSync();memSync();insLinks();
+  custSync();memSync();insLinks();pickLinks();
   EXTRAS.forEach(([id])=>$(id+"Box").hidden=!$(id+"On").checked);
   $("pwBox").hidden=$("power").value!=="other";
   const q=val("q").toLowerCase();

@@ -44,11 +44,43 @@ header p{margin:12px 0 0;max-width:62ch;color:#e2eee6}
 .steps strong{color:var(--sign)}
 .art{display:none}
 @media(min-width:780px){.art{display:block;width:190px;height:auto}}
+.toprow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:-6px}
+.toprow .kick{margin:0!important}
+.tbtns{display:flex;gap:8px}
+.hb{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:700 17px Inter,system-ui,sans-serif;cursor:pointer}
+.hb:hover{background:rgba(255,255,255,.1)}
+.hb svg,.cb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header .hb:focus-visible,.chd button:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.chd{position:fixed;left:0;right:0;top:0;z-index:20;min-height:calc(60px + env(safe-area-inset-top));padding:calc(4px + env(safe-area-inset-top)) max(3vw,8px) 4px;background:var(--hdr);color:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .18s,transform .2s,visibility 0s .2s}
+.chd.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .2s}
+.chd::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:repeating-linear-gradient(-45deg,var(--sign) 0 10px,var(--signink) 10px 20px)}
+.cb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;padding:0 12px;border-radius:999px;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+.ctl{display:grid;justify-items:center;line-height:1.15;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:4px 0;min-height:48px;align-content:center;text-align:center}
+.ctl b{font-size:19px;font-weight:800;color:var(--sign);letter-spacing:-.01em}
+.ctl span{font-size:14px;font-weight:600;color:#e2eee6;max-width:100%;line-height:1.25;text-wrap:balance}
+@media(max-width:419px){.cb .cbt{display:none}.cb{padding:0}}
+html{scroll-padding-top:104px}
+@media(min-width:1001px){.side{top:68px!important;max-height:calc(100vh - 68px)!important}}
+dialog.qa{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.qa::backdrop{background:rgba(5,25,15,.6)}
+.qah{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 14px 22px;background:var(--hdr);color:#fff}
+.qah h2{font-size:clamp(20px,5.5vw,24px);font-weight:800}
+.qax{flex:none;white-space:nowrap;min-width:48px;min-height:48px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:700 17px Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.qax:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.qab{padding:8px 22px 24px}
+.qab h3{font-size:19px;font-weight:800;margin:20px 0 4px;line-height:1.3}
+.qab p{margin:0;font-size:17px}
+.qab input{width:100%;font:17px Inter,system-ui,sans-serif;padding:12px;min-height:52px;border:1.5px solid light-dark(#8a8a8a,#6a6a6a);border-radius:8px;background:var(--field);color:var(--ink);margin:12px 0}
+.toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:var(--signink);color:#fff;font-weight:700;font-size:17px;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+.toast:empty{display:none}
 .hazard{height:12px;background:repeating-linear-gradient(-45deg,var(--sign) 0 16px,var(--signink) 16px 32px)}
 </style>
 <header>
- <div>
+ <div class="toprow">
   <p class="kick">Be Ready</p>
+  <div class="tbtns"><button type="button" class="hb" id="helpBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.7"/><path d="M12 17h.01"/></svg>Help</button><button type="button" class="hb" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 10.5H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/></svg>Share</button></div>
+ </div>
+ <div>
   <h1>Emergency <span>Wallet Card</span> Maker</h1>
   <p>Make a one-page plan for your fridge and a wallet card with the phone numbers you'd need if your phone is dead or can't connect. Nothing you type is sent anywhere.<span id="offlineNote" hidden> Once you've opened this page, it works without internet.</span></p>
   <ol class="steps"><li><span>Fill in what you know. Anything you skip prints as a blank line you can write on.</span></li><li><span>Tap <strong>Download PDF</strong> or <strong>Print</strong>.</span></li><li><span>Put page 1 on your fridge. Cut out the wallet cards and fold them in half.</span></li></ol>
@@ -64,6 +96,32 @@ header p{margin:12px 0 0;max-width:62ch;color:#e2eee6}
  </svg>
 </header>
 <div class="hazard" aria-hidden="true"></div>
+<div class="chd" id="chd" role="region" aria-label="Be Ready toolbar">
+  <button type="button" class="cb" id="chdHelp" aria-label="Help" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.7"/><path d="M12 17h.01"/></svg><span class="cbt" aria-hidden="true">Help</span></button>
+  <button type="button" class="ctl" id="chdTop" aria-label="Back to the top"><b>Be Ready</b><span id="chs" aria-hidden="true"></span></button>
+  <button type="button" class="cb" id="chdShare" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 10.5H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/></svg><span class="cbt" aria-hidden="true">Share</span></button>
+</div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<dialog class="qa" id="qa" aria-labelledby="qaH">
+  <div class="qah"><h2 id="qaH">Questions and Answers</h2><button type="button" class="qax" data-close>Close</button></div>
+  <div class="qab">
+    <h3>What is this for?</h3><p>It makes two things: a one-page emergency plan for your fridge, and a small card for your wallet. Both list the phone numbers you'd need if your phone is dead, lost, or can't connect, like during a storm or a big internet outage.</p>
+    <h3>Is my information safe?</h3><p>Yes. Nothing you type is sent anywhere. It stays on this phone or computer. If you don't turn on "Remember on this device," it's erased when you close the page.</p>
+    <h3>Do I have to fill in everything?</h3><p>No. Fill in what you know. Anything you skip prints as a blank line, so you can write it in by hand later.</p>
+    <h3>Why shouldn't I write account numbers?</h3><p>If your wallet is lost or stolen, someone could misuse them. The bank or insurance company can find your account from your name and a few questions. Phone numbers are all you need.</p>
+    <h3>How do I print it?</h3><p>Tap Download PDF, then open the PDF and print it. Set the size to 100% or "Actual size" so the wallet card comes out the right size. No printer? A library, a pharmacy photo counter or a shipping store can print it for you.</p>
+    <h3>How do I make the wallet card?</h3><p>Cut along the solid line, then fold it in half on the dashed line with the writing on the outside. It ends up about the size of a credit card. Covering it with clear packing tape helps it last.</p>
+    <h3>Where should I keep them?</h3><p>Put the home sheet on your fridge or with your emergency supplies. Keep one card in your wallet and one in your car or go-bag.</p>
+    <h3>What if a number on my card is different?</h3><p>Trust the number on the back of your own card. Banks and insurance plans sometimes have special numbers for certain cards or plans.</p>
+    <h3>Can I make cards for my family?</h3><p>Yes. Add them in Step 3 and choose a card for each person, including a kid's card. Or tap Share to send this page so they can make their own.</p>
+    <h3>Does it work without internet?</h3><p>Once you've opened this page, it keeps working even if the internet goes down, on the same phone or computer.</p>
+    <h3>How often should I update it?</h3><p>Twice a year is a good habit, when the clocks change. Use "Add to calendar" at the bottom of the page for a reminder.</p>
+  </div>
+</dialog>
+<dialog class="qa" id="shr" aria-labelledby="shrH">
+  <div class="qah"><h2 id="shrH">Share This Page</h2><button type="button" class="qax" data-close>Close</button></div>
+  <div class="qab"><p style="margin-top:14px">Copy this link and send it in a text or email.</p><input type="text" id="shrUrl" readonly aria-label="Link to this page"><button type="button" class="primary" id="shrCopy">Copy link</button></div>
+</dialog>
 
 <style>
 .why{padding:30px max(5vw,16px) 8px}
@@ -836,6 +894,34 @@ const anchorSave=(blob,fn)=>{const u=URL.createObjectURL(blob),a=document.create
   });
 })();
 }
+</script>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),RM=matchMedia("(prefers-reduced-motion: reduce)");
+// The link to share: the artifact's own page inside Claude, otherwise this site's address without anything after it
+const URL_=(window.claude||/claudeusercontent|claude\.ai/.test(location.host))?"https://claude.ai/artifact/N1u9tM71hnWgCrtK5SXkC3":location.origin+location.pathname;
+let tT=0;const toast=m=>{const t=$("toast");t.textContent=m;clearTimeout(tT);tT=setTimeout(()=>t.textContent="",3500)};
+const open=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}};
+document.querySelectorAll("dialog.qa").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()})});
+const help=()=>open($("qa"));
+const share=async()=>{
+  const data={title:"Emergency Wallet Card Maker",text:"Make a wallet card with the phone numbers you'd need if your phone dies or the internet goes down.",url:URL_};
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share(data);return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(URL_);toast("Link copied. Paste it into a text or email.");return}catch(e){}
+  $("shrUrl").value=URL_;open($("shr"));$("shrUrl").select()};
+$("shrCopy").onclick=async()=>{const i=$("shrUrl");i.select();let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch(e){try{ok=document.execCommand("copy")}catch(_){}}
+  $("shrCopy").textContent=ok?"Copied":"Press and hold the link to copy it"};
+$("helpBtn").onclick=help;$("chdHelp").onclick=help;$("shareBtn").onclick=share;$("chdShare").onclick=share;
+$("chdTop").onclick=()=>{scrollTo({top:0,behavior:RM.matches?"auto":"smooth"});$("helpBtn").focus({preventScroll:true})};
+// The slim bar shows once the big title has scrolled away, with the part of the page you're in
+const hd=$("chd"),h1=document.querySelector("header h1"),chs=$("chs");
+const parts=[[document.querySelector(".why"),"Why You Need It"],...[...document.querySelectorAll("#f > fieldset")].map((f,i,a)=>[f,`Step ${i+1} of ${a.length} \u00b7 `+f.querySelector("legend").textContent.replace(/^\s*\d*\s*Step \d+:?\s*/,"").trim()]),[document.querySelector(".side"),"Preview and Download"]];
+let raf=0;const tick=()=>{raf=0;const on=h1.getBoundingClientRect().bottom<0;hd.classList.toggle("on",on);if(!on)return;
+  let t="";const y=hd.offsetHeight+40;for(const[el,n]of parts){if(el&&el.offsetParent!==null&&el.getBoundingClientRect().top<y&&!(innerWidth>1000&&el.classList.contains("side")))t=n}
+  if(chs.textContent!==t)chs.textContent=t};
+addEventListener("scroll",()=>raf||(raf=requestAnimationFrame(tick)),{passive:true});addEventListener("resize",tick);tick();
+if(new URLSearchParams(location.search).has("help"))help();
+})();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

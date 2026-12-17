@@ -18,7 +18,9 @@
   for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
     for(const a of items[i].rects)for(const b of items[j].rects){
       const x=Math.min(a.right,b.right)-Math.max(a.left,b.left), y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
-      if(x>2&&y>3&&!(items[i].el.closest('.bar')||items[j].el.closest('.bar'))){out.overlap.push(`"${items[i].txt}" (${name(items[i].el)}) over "${items[j].txt}" (${name(items[j].el)})`);break}
+      const ci=!!items[i].el.closest('.chd'),cj=!!items[j].el.closest('.chd');
+      // fixed bars float over the page on purpose: only check the top bar's own text against itself
+      if(x>2&&y>3&&!(items[i].el.closest('.bar')||items[j].el.closest('.bar'))&&ci===cj){out.overlap.push(`"${items[i].txt}" (${name(items[i].el)}) over "${items[j].txt}" (${name(items[j].el)})`);break}
     }
   }
   // text spilling out of the nearest box-like ancestor, or off screen

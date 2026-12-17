@@ -32,3 +32,7 @@ Household members can each get their own wallet card, or a simpler kid's card wi
 ## Accessibility and Phones
 
 Checked against WCAG 2.2 AA with axe-core (no violations) in light and dark mode at iPhone SE, iPhone 14 and Pixel 7 sizes, at 320px wide and in landscape. Every field has a label, the page works by keyboard alone, status messages are announced to screen readers, and inputs use 16px text so iPhone doesn't zoom in. On phones, Download PDF opens the share sheet (Save to Files, Print, or another app) where the phone supports it, and downloads the file otherwise.
+
+## Header
+
+A slim "Be Ready" bar appears once the title scrolls away. It shows which step you're on, with Help (questions and answers) and Share buttons. Tap the title to go back to the top. Open the page with `?help` to show the questions straight away.

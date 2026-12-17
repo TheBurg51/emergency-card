@@ -14,14 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#555,#b5b5b5);--line:light-dark(#d4d4d4,#3a3a3a);--field:light-dark(#fff,#1e1e1e);--acc:light-dark(#b4380c,#ff8a5c);--band:light-dark(#f4efe9,#1c1a18)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#444,#c4c4c4);--line:light-dark(#d4d4d4,#3a3a3a);--field:light-dark(#fff,#1e1e1e);--acc:light-dark(#b4380c,#ff8a5c);--band:light-dark(#f4efe9,#1c1a18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{line-height:1.1;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,66 +32,68 @@ h1,h2{line-height:1.1;margin:0}
 header{padding:28px max(5vw,16px) 20px;border-bottom:1px solid var(--line)}
 header h1{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.01em}
 header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
+.steps{margin:14px 0 0;padding-left:1.4em;max-width:68ch;font-size:18px;font-weight:600}
+.steps li+li{margin-top:4px}
 </style>
 <header>
   <h1>Emergency Wallet Card Maker</h1>
-  <p>Fill this in once and get two things: a one-page plan for your fridge, and wallet cards with the numbers you'd need if your phone is dead or can't connect. Anything you leave blank prints as a line to fill in by pen. Nothing you type is sent anywhere, and it's only kept if you turn on Remember on this device.<span id="offlineNote" hidden> Once you've opened this page, it works without internet.</span></p>
+  <p>Make a one-page emergency plan for your fridge and a wallet card with the phone numbers you'd need if your phone is dead or can't connect. Nothing you type is sent anywhere.<span id="offlineNote" hidden> Once you've opened this page, it works without internet.</span></p>
+  <ol class="steps"><li>Fill in what you know. Anything you skip prints as a blank line you can write on.</li><li>Tap <strong>Download PDF</strong> or <strong>Print</strong>.</li><li>Put page 1 on your fridge. Cut out the wallet cards and fold them in half.</li></ol>
 </header>
 
 <style>
-main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(0,640px);gap:32px;padding:24px max(5vw,16px) 48px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding-bottom:130px}}
-form{display:flex;flex-direction:column;gap:22px}
-fieldset{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0}
-legend{font-weight:800;padding:0 6px;font-size:17px}
-.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
-label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-input[type=text],input[type=tel],input[type=search],select{width:100%;font:16px Inter,system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(440px,1fr) minmax(0,600px);gap:32px;padding:24px max(5vw,16px) 48px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);padding-bottom:150px}}
+form{display:flex;flex-direction:column;gap:28px}
+fieldset{border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:0}
+legend{font-weight:800;padding:0 6px;font-size:21px}
+.hint{font-size:16px;color:var(--mute);margin:0 0 12px}
+.help{font-size:16px;line-height:1.45;color:var(--mute);margin:6px 0 0}
+label{display:block;font-size:17px;font-weight:700;margin-bottom:6px}
+input[type=text],input[type=tel],input[type=search],select{width:100%;font:18px Inter,system-ui,sans-serif;padding:12px 14px;min-height:54px;border:1.5px solid light-dark(#8a8a8a,#6a6a6a);border-radius:8px;background:var(--field);color:var(--ink)}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;align-items:start}
+@media(max-width:640px){.g2{grid-template-columns:minmax(0,1fr)}}
 .list{border:1px solid var(--line);border-radius:8px;margin-top:10px}
 .orow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .list .orow:last-child{border-bottom:0}
-.opt{flex:1;display:flex;align-items:center;gap:10px;padding:8px 4px 8px 12px;min-height:44px;cursor:pointer;font-size:15px;font-weight:400;margin:0}
-.opt input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.opt{flex:1;display:flex;align-items:center;gap:12px;padding:10px 4px 10px 12px;min-height:52px;cursor:pointer;font-size:17px;font-weight:400;margin:0}
+.opt input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .opt span{flex:1}
 .opt b{flex:none;white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
-.chk{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;color:var(--acc)}
-.tog{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:10px;font-weight:400;font-size:15px;cursor:pointer}
-.tog input{width:20px;height:20px;accent-color:var(--acc);flex:none}
-.count{font-size:14px;margin:8px 0 0;color:var(--mute)}
+.chk{flex:none;display:flex;align-items:center;min-height:52px;padding:0 12px;font-size:15px;font-weight:600;color:var(--acc)}
+.tog{display:flex;align-items:center;gap:12px;min-height:54px;border:1.5px solid light-dark(#8a8a8a,#6a6a6a);border-radius:8px;padding:10px 14px;margin-top:12px;font-weight:600;font-size:17px;cursor:pointer}
+.tog input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.count{font-size:16px;margin:8px 0 0;color:var(--mute)}
 .count.full{color:var(--acc);font-weight:600}
-.link{background:none;border:0;color:var(--acc);font:600 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link{background:none;border:0;color:var(--acc);font:700 18px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .cr{margin-top:12px}
 .memc{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 12px}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.mh h2{margin:0;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mh .link{padding:10px 0 10px 8px;font-size:14px}
+.mh h2{margin:0;font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mh .link{padding:10px 0 10px 8px;font-size:16px}
 .rad{border:0;padding:0;margin:12px 0 0}
-.rad legend{padding:0;font-size:14px;font-weight:600;margin-bottom:2px}
-.rad label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;font-size:15px;margin:0;cursor:pointer}
-.rad input{width:20px;height:20px;accent-color:var(--acc);flex:none}
-.rad small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
-.tip{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--band);color:var(--ink)}
+.rad legend{padding:0;font-size:17px;font-weight:700;margin-bottom:4px}
+.rad label{display:flex;align-items:center;gap:12px;min-height:54px;font-weight:600;font-size:17px;margin:0;cursor:pointer}
+.rad input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.rad small{display:block;color:var(--mute);font-size:15px;font-weight:400;line-height:1.35}
+.tip{font-size:16px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--band);color:var(--ink)}
 </style>
 <main>
 <form id="f" autocomplete="off">
 
   <fieldset>
-    <legend>You</legend>
+    <legend>Step 1: About You</legend>
     <label for="name">Your name, or the household's</label>
     <input type="text" autocapitalize="words" id="name">
-    <label for="myPhone" style="margin-top:12px">Your phone</label>
+    <label for="myPhone" style="margin-top:18px">Your phone</label>
     <input type="tel" inputmode="tel" placeholder="555-555-5555" id="myPhone">
-    <p class="hint" style="margin:6px 0 0">Goes on kids' cards and the home sheet, so a helper can reach you.</p>
     <label class="tog"><input type="checkbox" id="remember">Remember on this device</label>
-    <p class="hint" style="margin:8px 0 0">Keeps what you type on this phone or computer only, so you can update a number later without starting over. Turn it off to erase it.</p>
   </fieldset>
 
   <fieldset>
-    <legend>People</legend>
-    <p class="hint">Someone outside your state is best for the out-of-area contact, since outages are often regional.</p>
+    <legend>Step 2: People to Call</legend>
+    <p class="hint">Write down a few people to call. If your phone dies, you won't have its contact list, so this card is your backup.</p>
     <div class="g2">
       <div><label for="oName">Out-of-area contact</label><input type="text" autocapitalize="words" id="oName"></div>
       <div><label for="oPhone">Their phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="oPhone"></div>
@@ -103,25 +105,25 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   </fieldset>
 
   <fieldset>
-    <legend>Household Members</legend>
+    <legend>Step 3: Household Members</legend>
     <p class="hint">Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.</p>
     <div id="members"></div>
     <button type="button" class="link" id="addMem" aria-controls="members">+ Add a household member</button>
   </fieldset>
 
   <fieldset>
-    <legend>Banks, Cards and Accounts</legend>
-    <p class="hint">Search and tick the ones you use. The home sheet lists them all; the wallet card fits as many as there's room for. Numbers are each company's main customer service line; tap Check to confirm one on the company's own site. The number on the back of your card always wins.</p>
+    <legend>Step 4: Banks, Cards and Accounts</legend>
+    <p class="hint">Tick each bank, credit card or retirement account you have. We fill in the phone number for you. If a bank or card stops working during an outage, this is who you call. If the number on the back of your own card is different, trust your card.</p>
     <input type="search" id="q" placeholder="Search, e.g. Chase" aria-label="Search banks and card companies">
     <div class="list" id="accList"></div>
-    <button type="button" class="link" id="all" aria-expanded="false" aria-controls="accList">Show all 28</button>
+    <button type="button" class="link" id="all" aria-expanded="false" aria-controls="accList">Show all 28 banks</button>
     <p class="count" id="count" aria-live="polite"></p>
     <div id="custRows"></div>
     <button type="button" class="link" id="addBank" aria-controls="custRows">+ Add a bank that isn't listed</button>
   </fieldset>
 
   <fieldset>
-    <legend>Services and Health</legend>
+    <legend>Step 5: Services and Health</legend>
     <label for="power">Power company</label>
     <select id="power">
       <option value="">Leave blank to write in</option>
@@ -137,15 +139,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
       <div><label for="drN">Doctor</label><input type="text" autocapitalize="words" id="drN"></div><div><label for="drP">Doctor phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="drP"></div>
       <div><label for="inN">Health insurance</label><input type="text" autocapitalize="words" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
     </div>
-    <p class="hint" style="margin:16px 0 0">Add more lines if you need them</p>
+    <p class="hint" style="margin:18px 0 0">Need room for more numbers? Tick any of these to add a line.</p>
     <div id="extras"></div>
     <div style="margin-top:16px;display:grid;gap:12px">
       <div><label for="meds">Medications</label><input type="text" id="meds"></div>
       <div><label for="allg">Allergies</label><input type="text" id="allg"></div>
-      <div><label for="docs">Documents kept at (home sheet only)</label><input type="text" id="docs"></div>
+      <div><label for="docs">Where you keep important papers</label><input type="text" id="docs"></div>
     </div>
     <p class="tip"><strong>Also set up your phone's medical info.</strong> Responders can read it from a locked phone. iPhone: Health app, tap your picture, then Medical ID, and turn on Show When Locked. Android: Settings, then Safety and emergency (the name varies by phone).</p>
-    <p class="hint" style="margin-top:10px">Skip member IDs and account numbers. If a card is lost, those could be misused.</p>
+    <p class="hint" style="margin-top:12px"><strong>Don't write account numbers, member ID numbers or passwords anywhere on this page.</strong> If a card is lost, someone could misuse them. Phone numbers are all you need.</p>
   </fieldset>
 
   <div><button type="button" class="link" id="startOver">Start over</button></div>
@@ -155,30 +157,30 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .side{display:flex;flex-direction:column;gap:16px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 .bar .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.primary,.second{font:600 16px Inter,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.primary,.second{font:700 18px Inter,system-ui,sans-serif;min-height:54px;padding:0 20px;border-radius:10px;cursor:pointer;white-space:nowrap}
 .primary{border:0;background:var(--acc);color:#fff}
 .second{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .primary{color:#1a0a03}}
 :root[data-theme=dark] .primary{color:#1a0a03}
 .primary:disabled{opacity:.6;cursor:wait}
-.msg{font-size:14px;color:var(--mute);margin:0;flex-basis:100%}
-@media(max-width:900px){
-  html{scroll-padding-bottom:140px}
+.msg{font-size:16px;color:var(--mute);margin:0;flex-basis:100%}
+@media(max-width:1000px){
+  html{scroll-padding-bottom:160px}
   body.typing .bar{display:none}
   .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
   .bar .primary,.bar .second{flex:1 1 0;padding:0 12px}
   .bar .btns{flex:1 1 100%}
-  .msg{font-size:12.5px;line-height:1.35}
+  .msg{font-size:14px;line-height:1.35}
 }
-@media(max-width:900px) and (max-height:500px){.bar{position:static;box-shadow:none;border:0;padding:0}main{padding-bottom:48px}html{scroll-padding-bottom:0}}
+@media(max-width:1000px) and (max-height:500px){.bar{position:static;box-shadow:none;border:0;padding:0}main{padding-bottom:48px}html{scroll-padding-bottom:0}}
 .stage{background:var(--band);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .stage h2{font-size:15px;font-weight:700}
 .pg{overflow:hidden;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
 .pg>div{transform-origin:0 0;width:816px}
-.how{font-size:14px;color:var(--mute);margin:0}
+.how{font-size:16px;color:var(--mute);margin:0}
 .rem{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.rem h2{font-size:17px;font-weight:800;margin-bottom:6px}
-.rem p{font-size:14px;color:var(--mute);margin:0 0 10px}
+.rem h2{font-size:20px;font-weight:800;margin-bottom:6px}
+.rem p{font-size:16px;color:var(--mute);margin:0 0 10px}
 </style>
 <section class="side" aria-label="Preview and download">
   <div class="bar">
@@ -204,7 +206,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <div id="printSheet"></div>
 
 <style id="sheetCss">
-.sh{width:816px;height:1056px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#fff;overflow:hidden}
+.sh{width:816px;height:1056px;box-sizing:border-box;font-size:14px;line-height:1.4;font-family:Inter,system-ui,sans-serif;color:#1a1a1a;background:#fff;overflow:hidden}
 .sh *{box-sizing:border-box}
 .hs{padding:44px 56px;display:flex;flex-direction:column;gap:16px}
 .hs .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:3px solid #1a1a1a;padding-bottom:10px}
@@ -306,7 +308,7 @@ const tel=id=>`<input type="tel" inputmode="tel" placeholder="555-555-5555" id="
 let showAll=false, custShown=0, memShown=0;
 
 // build repeated form parts
-$("accList").innerHTML=ACC.map((a,i)=>`<div class="orow" data-n="${esc(a[0].toLowerCase())}"><label class="opt"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label><a class="chk" href="${a[2]}" target="_blank" rel="noopener" aria-label="Check the ${esc(a[0])} number on its website">Check</a></div>`).join("");
+$("accList").innerHTML=ACC.map((a,i)=>`<div class="orow" data-n="${esc(a[0].toLowerCase())}"><label class="opt"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label><a class="chk" href="${a[2]}" target="_blank" rel="noopener" aria-label="Check the ${esc(a[0])} number on its website">Check number</a></div>`).join("");
 $("members").innerHTML=[1,2,3].map(k=>`<div class="memc" id="m${k}" hidden>
  <div class="mh"><h2 id="m${k}t">Household Member ${k}</h2><button type="button" class="link" id="m${k}x" aria-describedby="m${k}t">Remove</button></div>
  <div class="g2">
@@ -326,6 +328,58 @@ $("extras").innerHTML=EXTRAS.map(([id,t,lab])=>`<label class="tog"><input type="
 <div class="g2" id="${id}Box" hidden style="margin-top:10px">
  <div><label for="${id}N">${lab}</label><input type="text" autocapitalize="words" id="${id}N"></div>
  <div><label for="${id}P">Their phone<span class="sr"> for ${lab.toLowerCase()}</span></label>${tel(id+"P")}</div></div>`).join("");
+
+
+const HELP={
+ name:"Your full name, or a name for the whole home, like \u201cThe Smith Family.\u201d It goes at the top of your plan and on your wallet card.",
+ myPhone:"Your own phone number, so someone who finds your child or your card can reach you. Type just the numbers; the dashes are added for you.",
+ remember:"Turn this on if you want to come back later and change something. Your information stays only on this phone or computer and is never sent anywhere. Turn it off to erase it.",
+ oName:"A relative or friend who lives in another state, like a son, daughter or sibling. When local phone lines are jammed, long-distance calls and texts often still get through, so everyone checks in with this person.",
+ oPhone:"Their cell phone or home phone number.",
+ lName:"Someone nearby you trust, like a neighbor or a friend in town.",
+ lPhone:"Their phone number.",
+ meet:"A place close to home where everyone goes if you can't get home or can't reach each other. For example: a neighbor's porch, your church or the library.",
+ meet2:"A second place, a little farther away, in case the first one isn't safe or is closed.",
+ q:"Type part of your bank's name, like \u201cWells,\u201d then tick the box next to it. Or tap Show all 28 banks to see the whole list.",
+ power:"The company that sends your electric bill. If yours isn't in the list, choose Other and type it in.",
+ pwN:"The company name on your electric bill.",
+ pwP:"The number for reporting a power outage. It's on your electric bill or the company's website.",
+ phN:"The drugstore where you fill prescriptions, with the street, like \u201cCVS, Main St.\u201d",
+ phP:"The pharmacy's phone number. It's printed on your prescription bottles.",
+ drN:"Your main doctor's name or office, like \u201cDr. Lee, Main Street Family Practice.\u201d",
+ drP:"The office phone number. It's on your appointment card or a bill from the office.",
+ inN:"Your health insurance company, like Medicare, UnitedHealthcare or Blue Cross.",
+ inP:"The member services phone number on the back of your insurance card. Don't type your member ID number.",
+ meds:"Medicines you take every day, with the amount, like \u201cLisinopril 10 mg.\u201d This helps a doctor or pharmacist if you can't reach your records.",
+ allg:"Anything you're allergic to, like penicillin or peanuts. Write \u201cNone\u201d if you don't have any.",
+ docs:"Where your important papers are, like \u201cBlue folder in the hall closet.\u201d This only prints on the home sheet, not on your wallet card."
+};
+for(let k=1;k<=3;k++){
+ HELP["h"+k+"n"]="Their first name, or the name they go by.";
+ HELP["h"+k+"p"]="Their cell phone number. Leave it blank for young children.";
+ HELP["c"+k+"n"]="The name of your bank, credit union or card company.";
+ HELP["c"+k+"p"]="Use the phone number printed on the back of your bank card or on your statement.";
+}
+Object.assign(HELP,{
+ llN:"Your landlord or the property manager's office.",llP:"Their phone number, from your lease or rent receipt.",
+ carN:"Your car insurance company, or a roadside help service like AAA.",carP:"It's printed on your insurance card or roadside membership card.",
+ watN:"The company or town office that sends your water bill.",watP:"The number on your water bill, for reporting problems.",
+ netN:"The company for your internet, cable or home phone.",netP:"The support number on your bill.",
+ vetN:"Your pet's veterinarian.",vetP:"The vet office's phone number."
+});
+function addHelp(id,text){
+ const el=$(id); if(!el)return;
+ const p=document.createElement("p"); p.className="help"; p.id=id+"-help"; p.textContent=text;
+ (el.closest(".tog")||el).after(p);
+ el.setAttribute("aria-describedby",p.id);
+}
+Object.entries(HELP).forEach(([id,t])=>addHelp(id,t));
+[1,2,3].forEach(k=>{
+ const fs=$("m"+k).querySelector(".rad"), p=document.createElement("p");
+ p.className="help";p.id="m"+k+"c-help";p.style.margin="0 0 6px";
+ p.textContent="A wallet card is a small folded card to keep in a wallet, purse or backpack. Choose Kid's card for children; it tells them what to do if they get lost.";
+ fs.querySelector("legend").after(p); fs.setAttribute("aria-describedby",p.id);
+});
 
 function accounts(){
   const out=[];
@@ -569,7 +623,7 @@ $("addMem").addEventListener("click",()=>{memShown=Math.min(3,memShown+1);render
   $("msg").textContent="Removed.";(memShown?$("h"+Math.min(k,memShown)+"n"):$("addMem")).focus();
 }));
 $("addBank").addEventListener("click",()=>{custShown=Math.min(3,custShown+1);custSync();$("c"+custShown+"n").focus();save()});
-$("all").addEventListener("click",()=>{showAll=!showAll;$("all").textContent=showAll?"Show fewer":"Show all 28";$("all").setAttribute("aria-expanded",showAll);render()});
+$("all").addEventListener("click",()=>{showAll=!showAll;$("all").textContent=showAll?"Show fewer":"Show all 28 banks";$("all").setAttribute("aria-expanded",showAll);render()});
 $("f").addEventListener("input",()=>{render();save()});
 $("f").addEventListener("change",()=>{render();save()});
 $("f").addEventListener("submit",e=>e.preventDefault());
@@ -581,7 +635,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElem
 let armed=0;
 $("startOver").addEventListener("click",()=>{
   if(Date.now()-armed>4000){armed=Date.now();$("startOver").textContent="Tap again to clear";$("msg").textContent=$("remember").checked?"Tap Start over again to clear everything, including what's remembered on this device.":"Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("startOver").textContent="Start over"},4100);return}
-  armed=0;HTMLFormElement.prototype.reset.call($("f"));store.del();showAll=false;custShown=0;memShown=0;$("all").textContent="Show all 28";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
+  armed=0;HTMLFormElement.prototype.reset.call($("f"));store.del();showAll=false;custShown=0;memShown=0;$("all").textContent="Show all 28 banks";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
 });
 
 const dirty=()=>fields().some(e=>e.type==="checkbox"?e.checked:e.type==="radio"?false:e.value);

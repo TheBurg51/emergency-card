@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Emergency Card">
-<meta name="theme-color" content="#b4380c">
+<meta name="theme-color" content="#0d4a2f">
 <title>Emergency Wallet Card Maker</title>
 <meta name="claude:search" content="A tool for making a household emergency plan and matching wallet cards. You pick your banks and card companies from a list of official customer service numbers, type in contacts, pharmacy, doctor and insurance, and get a PDF: a one-page plan for the fridge and fold-once wallet cards, including kids' cards. Works like a form beside a live print preview, on phones and computers, and offline.">
 <link rel="icon" href="icon-32.png" sizes="32x32">
@@ -17,7 +17,7 @@
 @font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#ececec);--mute:light-dark(#444,#c4c4c4);--line:light-dark(#d4d4d4,#3a3a3a);--field:light-dark(#fff,#1e1e1e);--acc:light-dark(#b4380c,#ff8a5c);--band:light-dark(#f4efe9,#1c1a18)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1713);--ink:light-dark(#14201a,#edf2ee);--mute:light-dark(#3f4a44,#c3cec7);--line:light-dark(#cfd8d2,#33443a);--field:light-dark(#fff,#16211b);--acc:light-dark(#0a6b3d,#ffd34d);--band:light-dark(#edf5ef,#16231c);--green:#0d4a2f;--sign:#ffc72c;--signink:#10291b;--hdr:light-dark(#0d4a2f,#0a2d1d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -32,26 +32,51 @@ h1,h2{line-height:1.1;margin:0}
 <body>
 
 <style>
-header{padding:28px max(5vw,16px) 20px;border-bottom:1px solid var(--line)}
-header h1{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.01em}
-header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
-.steps{margin:14px 0 0;padding-left:1.4em;max-width:68ch;font-size:18px;font-weight:600}
-.steps li+li{margin-top:4px}
+header{background:var(--hdr);color:#fff;padding:30px max(5vw,16px) 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center}
+@media(min-width:780px){header{grid-template-columns:minmax(0,1fr) 190px}}
+.kick{display:inline-block;margin:0 0 12px!important;background:var(--sign);color:var(--signink)!important;font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+header h1{font-size:clamp(34px,5.4vw,56px);font-weight:800;letter-spacing:-0.025em;line-height:1.2}
+header h1 span{color:var(--sign)}
+header p{margin:12px 0 0;max-width:62ch;color:#e2eee6}
+.steps{list-style:none;counter-reset:st;margin:20px 0 0;padding:0;max-width:66ch;font-size:18px;font-weight:600;display:grid;gap:12px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}
+.steps li::before{content:counter(st);width:40px;height:40px;border-radius:50%;background:var(--sign);color:var(--signink);border:3px solid #fff;display:grid;place-items:center;font-weight:800;font-size:19px;line-height:1}
+.steps strong{color:var(--sign)}
+.art{display:none}
+@media(min-width:780px){.art{display:block;width:190px;height:auto}}
+.hazard{height:12px;background:repeating-linear-gradient(-45deg,var(--sign) 0 16px,var(--signink) 16px 32px)}
 </style>
 <header>
-  <h1>Emergency Wallet Card Maker</h1>
+ <div>
+  <p class="kick">Family Emergency Plan</p>
+  <h1>Emergency <span>Wallet Card</span> Maker</h1>
   <p>Make a one-page emergency plan for your fridge and a wallet card with the phone numbers you'd need if your phone is dead or can't connect. Nothing you type is sent anywhere.<span id="offlineNote" hidden> Once you've opened this page, it works without internet.</span></p>
-  <ol class="steps"><li>Fill in what you know. Anything you skip prints as a blank line you can write on.</li><li>Tap <strong>Download PDF</strong> or <strong>Print</strong>.</li><li>Put page 1 on your fridge. Cut out the wallet cards and fold them in half.</li></ol>
+  <ol class="steps"><li><span>Fill in what you know. Anything you skip prints as a blank line you can write on.</span></li><li><span>Tap <strong>Download PDF</strong> or <strong>Print</strong>.</span></li><li><span>Put page 1 on your fridge. Cut out the wallet cards and fold them in half.</span></li></ol>
+ </div>
+ <svg class="art" viewBox="0 0 190 230" aria-hidden="true" focusable="false">
+  <rect x="88" y="150" width="14" height="80" fill="#cfd8d2"/>
+  <rect x="22" y="22" width="146" height="146" rx="14" transform="rotate(45 95 95)" fill="#10291b"/>
+  <rect x="30" y="30" width="130" height="130" rx="10" transform="rotate(45 95 95)" fill="#ffc72c"/>
+  <rect x="50" y="70" width="90" height="56" rx="7" fill="#fff" stroke="#10291b" stroke-width="5"/>
+  <line x1="95" y1="72" x2="95" y2="124" stroke="#10291b" stroke-width="3" stroke-dasharray="5 4"/>
+  <rect x="60" y="82" width="26" height="6" rx="3" fill="#10291b"/><rect x="60" y="94" width="20" height="5" rx="2.5" fill="#10291b" opacity=".55"/><rect x="60" y="104" width="24" height="5" rx="2.5" fill="#10291b" opacity=".55"/>
+  <path d="M106 84h22v34h-22z" fill="none"/><path d="M111 82h12a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3V85a3 3 0 0 1 3-3z" fill="#0d4a2f"/><rect x="111" y="87" width="12" height="20" fill="#ffc72c"/><circle cx="117" cy="112" r="2" fill="#ffc72c"/>
+ </svg>
 </header>
+<div class="hazard" aria-hidden="true"></div>
 
 <style>
-.why{padding:24px max(5vw,16px) 8px}
-.why h2{font-size:clamp(24px,3.4vw,30px);font-weight:800;margin:0 0 14px}
+.why{padding:30px max(5vw,16px) 8px}
+.why h2{font-size:clamp(28px,4vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 18px}
 .whyg{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1240px}
 @media(min-width:640px){.whyg{grid-template-columns:repeat(2,minmax(0,1fr))}.whyg div:last-child{grid-column:1/-1}}
 @media(min-width:900px){.whyg{grid-template-columns:repeat(6,minmax(0,1fr))}.whyg div{grid-column:span 2}.whyg div:nth-child(n+4){grid-column:span 3}}
 @media(min-width:1150px){.whyg{grid-template-columns:repeat(5,minmax(0,1fr))}.whyg div,.whyg div:nth-child(n+4){grid-column:auto}}
-.whyg div{background:var(--band);border-radius:12px;padding:16px 18px}
+.whyg div{background:var(--band);border-radius:12px;padding:18px;border-top:6px solid var(--green)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .whyg div{border-top-color:var(--sign)}}
+:root[data-theme=dark] .whyg div{border-top-color:var(--sign)}
+.whyg .ic{width:54px;height:54px;border-radius:50%;background:var(--green);color:var(--sign);display:grid;place-items:center;margin-bottom:12px}
+.whyg .ic svg{width:30px;height:30px}
 .whyg h3{margin:0 0 6px;font-size:19px;line-height:1.3;font-weight:800}
 .whyg p{margin:0;font-size:17px;line-height:1.5}
 .why .src{font-size:15px;color:var(--mute);margin:14px 0 0;max-width:80ch}
@@ -60,11 +85,11 @@ header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
 <section class="why" aria-labelledby="whyH">
   <h2 id="whyH">Why You Need It</h2>
   <div class="whyg">
-    <div><h3>Your phone can die or get lost.</h3><p>Most of us don't know our family's numbers by heart anymore. If your phone is dead, broken or lost, this card still has them.</p></div>
-    <div><h3>Outages happen.</h3><p>Storms, power failures and cyberattacks can knock out phones, internet and card readers. In 2024, Hurricane Helene left more than 1.3 million Duke Energy customers in the Carolinas without power.</p></div>
-    <div><h3>Your money may be hard to reach.</h3><p>If your bank's app or your card stops working, you'll need the bank's phone number, and you can't look it up without the internet.</p></div>
-    <div><h3>Your family can find each other.</h3><p>A meeting spot and an out-of-state contact mean everyone knows where to go and who to call if you get separated.</p></div>
-    <div><h3>Help can reach you faster.</h3><p>Your medicines, allergies, doctor and insurance are all in one place for a doctor, pharmacist or first responder.</p></div>
+    <div><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><h3>Your phone can die or get lost.</h3><p>Most of us don't know our family's numbers by heart anymore. If your phone is dead, broken or lost, this card still has them.</p></div>
+    <div><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg></span><h3>Outages happen.</h3><p>Storms, power failures and cyberattacks can knock out phones, internet and card readers. In 2024, Hurricane Helene left more than 1.3 million Duke Energy customers in the Carolinas without power.</p></div>
+    <div><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2.6"/><path d="M6 15h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><h3>Your money may be hard to reach.</h3><p>If your bank's app or your card stops working, you'll need the bank's phone number, and you can't look it up without the internet.</p></div>
+    <div><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3 11 12 3.5 21 11v9.5h-6.5v-6h-5v6H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span><h3>Your family can find each other.</h3><p>A meeting spot and an out-of-state contact mean everyone knows where to go and who to call if you get separated.</p></div>
+    <div><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg></span><h3>Help can reach you faster.</h3><p>Your medicines, allergies, doctor and insurance are all in one place for a doctor, pharmacist or first responder.</p></div>
   </div>
   <p class="src">FEMA's Ready.gov advises keeping a copy of your contact plan in your wallet or purse and posting one at home, like on the fridge. Sources: <a href="https://www.ready.gov/sites/default/files/2021-02/family-emergency-communication-plan.pdf" target="_blank" rel="noopener">Ready.gov family communication plan</a>, <a href="https://investors.duke-energy.com/news/news-details/2024/Duke-Energy-begins-power-restoration-efforts-in-Carolinas-after-Helene-causes-1.7-million-customer-outages-and-historic-flooding-multiday-outages-expected/default.aspx" target="_blank" rel="noopener">Duke Energy on Hurricane Helene</a>.</p>
 </section>
@@ -73,8 +98,11 @@ header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
 main{display:grid;grid-template-columns:minmax(440px,1fr) minmax(0,600px);gap:32px;padding:24px max(5vw,16px) 48px;align-items:start}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr);padding-bottom:150px}}
 form{display:flex;flex-direction:column;gap:28px}
-fieldset{border:1.5px solid var(--line);border-radius:12px;padding:18px;margin:0}
-legend{font-weight:800;padding:0 6px;font-size:21px}
+fieldset{border:2px solid var(--line);border-radius:14px;padding:20px 18px;margin:0}
+legend{font-weight:800;padding:0 8px;font-size:23px;letter-spacing:-0.01em;display:flex;align-items:center;gap:16px;line-height:1.2}
+.sign{flex:none;width:32px;height:32px;margin:8px 6px;transform:rotate(45deg);background:var(--sign);border:3px solid var(--signink);border-radius:4px;display:grid;place-items:center}
+.sign b{transform:rotate(-45deg);color:var(--signink);font-size:18px;font-weight:800;line-height:1}
+legend .stp{display:block;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
 .hint{font-size:16px;color:var(--mute);margin:0 0 12px}
 .help{font-size:16px;line-height:1.45;color:var(--mute);margin:6px 0 0}
 label{display:block;font-size:17px;font-weight:700;margin-bottom:6px}
@@ -112,7 +140,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 <form id="f" autocomplete="off">
 
   <fieldset>
-    <legend>Step 1: About You</legend>
+    <legend><span class="sign" aria-hidden="true"><b>1</b></span><span><span class="stp">Step 1<span class="sr">:</span></span> About You</span></legend>
     <label for="name">Your name, or the household's</label>
     <input type="text" autocapitalize="words" id="name">
     <label for="myPhone" style="margin-top:18px">Your phone</label>
@@ -121,7 +149,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   </fieldset>
 
   <fieldset>
-    <legend>Step 2: People to Call</legend>
+    <legend><span class="sign" aria-hidden="true"><b>2</b></span><span><span class="stp">Step 2<span class="sr">:</span></span> People to Call</span></legend>
     <p class="hint">Write down a few people to call. If your phone dies, you won't have its contact list, so this card is your backup.</p>
     <div class="g2">
       <div><label for="oName">Out-of-area contact</label><input type="text" autocapitalize="words" id="oName"></div>
@@ -134,14 +162,14 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   </fieldset>
 
   <fieldset>
-    <legend>Step 3: Household Members</legend>
+    <legend><span class="sign" aria-hidden="true"><b>3</b></span><span><span class="stp">Step 3<span class="sr">:</span></span> Household Members</span></legend>
     <p class="hint">Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.</p>
     <div id="members"></div>
     <button type="button" class="link" id="addMem" aria-controls="members">+ Add a household member</button>
   </fieldset>
 
   <fieldset>
-    <legend>Step 4: Banks, Cards and Accounts</legend>
+    <legend><span class="sign" aria-hidden="true"><b>4</b></span><span><span class="stp">Step 4<span class="sr">:</span></span> Banks, Cards and Accounts</span></legend>
     <p class="hint">Tick each bank, credit card or retirement account you have. We fill in the phone number for you. If a bank or card stops working during an outage, this is who you call. If the number on the back of your own card is different, trust your card.</p>
     <input type="search" id="q" placeholder="Search, e.g. Chase" aria-label="Search banks and card companies">
     <div class="list" id="accList"></div>
@@ -152,7 +180,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
   </fieldset>
 
   <fieldset>
-    <legend>Step 5: Services and Health</legend>
+    <legend><span class="sign" aria-hidden="true"><b>5</b></span><span><span class="stp">Step 5<span class="sr">:</span></span> Services and Health</span></legend>
     <label for="power">Power company</label>
     <select id="power">
       <option value="">Leave blank to write in</option>
@@ -195,10 +223,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 .bar .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .primary,.second{font:700 18px Inter,system-ui,sans-serif;min-height:54px;padding:0 20px;border-radius:10px;cursor:pointer;white-space:nowrap}
-.primary{border:0;background:var(--acc);color:#fff}
-.second{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .primary{color:#1a0a03}}
-:root[data-theme=dark] .primary{color:#1a0a03}
+.primary{border:2px solid var(--signink);background:var(--sign);color:var(--signink)}
+.second{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .primary:disabled{opacity:.6;cursor:wait}
 .msg{font-size:16px;color:var(--mute);margin:0;flex-basis:100%}
 @media(max-width:1000px){
@@ -216,7 +242,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .pg{overflow:hidden;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.18);background:#fff}
 .pg>div{transform-origin:0 0;width:816px}
 .how{font-size:16px;color:var(--mute);margin:0}
-.rem{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.rem{border:2px solid var(--line);border-left:8px solid var(--sign);border-radius:10px;padding:14px 16px}
 .rem h2{font-size:20px;font-weight:800;margin-bottom:6px}
 .rem p{font-size:16px;color:var(--mute);margin:0 0 10px}
 </style>

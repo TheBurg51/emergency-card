@@ -2,7 +2,12 @@
 
 A one-page tool for making a printable, foldable emergency wallet card, like the household preparedness cards governments recommend for cyber attacks and long outages.
 
-Open the site, pick your banks and card companies from the list, fill in your contacts, pharmacy, doctor and insurance, then download the PDF or print. You get one Letter-size sheet with two cards that fold accordion-style to credit-card size. Anything left blank prints as a line to fill in by pen.
+Open the site, pick your banks and card companies from the list, fill in your contacts, pharmacy, doctor and insurance, then download the PDF or print. You get two Letter-size pages:
+
+1. **Home sheet**: the full plan for the fridge or your emergency supplies, with every account you ticked, household members, what to do when systems go down, and a kit checklist.
+2. **Wallet cards**: two copies of a card that folds once to credit-card size, with the numbers you'd need if your phone is dead or can't connect. One for your wallet, one for the car or a go-bag.
+
+Anything left blank prints as a line to fill in by pen. This follows FEMA's advice to carry a copy of your family communication plan and post one at home.
 
 - Nothing you type is saved or sent anywhere. It stays in your browser tab.
 - Phone numbers format as you type (919-555-0123).
@@ -12,4 +17,5 @@ Open the site, pick your banks and card companies from the list, fill in your co
 ## Files
 
 - `index.html`: the whole app
+- `apple-touch-icon.png`, `icon-32.png`: Home Screen and tab icons
 - `js/jspdf.umd.min.js` (jsPDF 2.5.1, MIT) and `js/html2canvas.min.js` (html2canvas 1.4.1, MIT): used only to build the PDF

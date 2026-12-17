@@ -73,7 +73,7 @@ dialog.qa::backdrop{background:rgba(5,25,15,.6)}
 .qab input{width:100%;font:17px Inter,system-ui,sans-serif;padding:12px;min-height:52px;border:1.5px solid light-dark(#8a8a8a,#6a6a6a);border-radius:8px;background:var(--field);color:var(--ink);margin:12px 0}
 .toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:var(--signink);color:#fff;font-weight:700;font-size:17px;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
 .toast:empty{display:none}
-.ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;background:#fff;color:#10291b;border:2px solid #10291b;white-space:nowrap;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translate(-50%,-90px);opacity:0;pointer-events:none}
+.ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;background:#fff;color:#10291b;border:2px solid #10291b;white-space:nowrap;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translate(-50%,-90px);opacity:0;visibility:hidden;pointer-events:none}
 .ptr svg{width:22px;height:22px;fill:none;stroke:#0a6b3d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ptr.go svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1051,7 +1051,7 @@ $("reloadBtn").onclick=reload;
 const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; let framed=false;try{framed=window.top!==window}catch(_){framed=true}
 if(app||framed){
   const ptr=$("ptr"),ptrT=$("ptrT"),PULL=80;let y0=null,dy=0;
-  const show=d=>{const k=Math.min(d,PULL*1.4);ptr.style.transform=`translate(-50%,${-90+k}px)`;ptr.style.opacity=Math.min(1,d/PULL);ptrT.textContent=d>=PULL?"Release to refresh":"Pull down to refresh"};
+  const show=d=>{const k=Math.min(d,PULL*1.4);ptr.style.transform=`translate(-50%,${-90+k}px)`;ptr.style.opacity=Math.min(1,d/PULL);ptr.style.visibility=d>0?"visible":"hidden";ptrT.textContent=d>=PULL?"Release to refresh":"Pull down to refresh"};
   const reset=()=>{y0=null;dy=0;ptr.style.transition="transform .2s,opacity .2s";show(0);setTimeout(()=>ptr.style.transition="",220)};
   addEventListener("touchstart",e=>{if(scrollY<=0&&e.touches.length===1&&!document.querySelector("dialog[open]"))y0=e.touches[0].clientY;else y0=null},{passive:true});
   addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||scrollY>0){reset();return}show(dy*0.6)},{passive:true});

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Emergency Card">
 <meta name="theme-color" content="#b4380c">
-<title>Emergency wallet card maker</title>
+<title>Emergency Wallet Card Maker</title>
 <meta name="claude:search" content="A tool for making a household emergency plan and a matching wallet card. You pick your banks and card companies from a list of official customer service numbers, type in contacts, pharmacy, doctor and insurance, and get a two-page PDF: a one-page plan for the fridge and two fold-once wallet cards to cut out. Works like a form beside a live print preview, on phones and computers.">
 <link rel="icon" href="icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,7 +34,7 @@ header h1{font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.01e
 header p{margin:8px 0 0;max-width:68ch;color:var(--mute)}
 </style>
 <header>
-  <h1>Emergency wallet card maker</h1>
+  <h1>Emergency Wallet Card Maker</h1>
   <p>Fill this in once and get two things: a one-page plan for your fridge, and a wallet card with the numbers you'd need if your phone is dead or can't connect. Anything you leave blank prints as a line to fill in by pen. Nothing you type is saved or sent anywhere; it stays in this browser tab.</p>
 </header>
 
@@ -93,7 +93,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   </fieldset>
 
   <fieldset>
-    <legend>Banks, cards and accounts</legend>
+    <legend>Banks, Cards and Accounts</legend>
     <p class="hint">Search and tick the ones you use. The home sheet lists them all; the wallet card fits 8. Numbers are each company's main customer service line, and the number on the back of your own card always wins.</p>
     <input type="search" id="q" placeholder="Search, e.g. Chase" aria-label="Search banks and card companies">
     <div class="list" id="accList"></div>
@@ -114,7 +114,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   </fieldset>
 
   <fieldset>
-    <legend>Services and health</legend>
+    <legend>Services and Health</legend>
     <label for="power">Power company</label>
     <select id="power">
       <option value="">Leave blank to write in</option>
@@ -181,9 +181,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
   </div>
   <div class="stage">
     <p class="sr">The preview below is a picture of the printout. It shows the same information as the form.</p>
-    <h2 aria-hidden="true">Page 1: home sheet</h2>
+    <h2 aria-hidden="true">Page 1: Home Sheet</h2>
     <div class="pg" id="pv1" aria-hidden="true"><div></div></div>
-    <h2 aria-hidden="true">Page 2: wallet cards</h2>
+    <h2 aria-hidden="true">Page 2: Wallet Cards</h2>
     <div class="pg" id="pv2" aria-hidden="true"><div></div></div>
   </div>
   <p class="how">Put page 1 on the fridge or with your emergency supplies. Cut out the wallet cards on page 2 and fold each in half: one for your wallet, one for the car or a go-bag. Numbers checked December 2026.</p>
@@ -316,7 +316,7 @@ function homeSheet(){
   const hhRows=[...filled,...Array(Math.max(0,3-filled.length)).fill(["",""])].map(h=>row("hr","Household member",h[0],h[1])).join("");
   const accRows=acc.length?acc.map(a=>row("hr","",a[0],a[1])).join(""):["Bank","Bank","Credit card","Credit card","Credit card","Retirement / HSA","Other","Other"].map(l=>row("hr",l,"","")).join("");
   return `<div class="sh hs">
-<div class="hd"><div><h1>Emergency plan</h1><div class="who">${name?`For <b>${esc(name)}</b>`:"For ________________________________"}</div></div>
+<div class="hd"><div><h1>Emergency Plan</h1><div class="who">${name?`For <b>${esc(name)}</b>`:"For ________________________________"}</div></div>
 <div class="r"><div><b>Life-threatening? Call 911</b></div><div>Last updated ____________</div></div></div>
 <div class="cols">
  <div>
@@ -325,11 +325,11 @@ function homeSheet(){
    ${who("hr","Local contact",val("lName"),val("lPhone"))}
    ${hhRows}
   </div>
-  <div class="sec"><h2>Meeting spots</h2>
+  <div class="sec"><h2>Meeting Spots</h2>
    ${kv("hr","Near home",val("meet"))}
    ${kv("hr","Backup",val("meet2"))}
   </div>
-  <div class="sec"><h2>Services &amp; health</h2>
+  <div class="sec"><h2>Services &amp; Health</h2>
    ${row("hr","Power company outages",pw[0]&&pw[0]+" outages",pw[1])}
    ${row("hr","Pharmacy",val("phN"),val("phP"))}
    ${row("hr","Doctor",val("drN"),val("drP"))}
@@ -342,11 +342,11 @@ function homeSheet(){
   </div>
  </div>
  <div>
-  <div class="sec"><h2>Banks, cards &amp; accounts</h2>${accRows}</div>
+  <div class="sec"><h2>Banks, Cards &amp; Accounts</h2>${accRows}</div>
  </div>
 </div>
 <div class="band">
- <div><h2>If systems go down</h2>
+ <div><h2>If Systems Go Down</h2>
   <p>1. Confirm on the radio or official sites.</p>
   <p>2. Switch to cash; don't panic-buy.</p>
   <p>3. Phone on low power; text, don't call.</p>
@@ -355,11 +355,11 @@ function homeSheet(){
   <p>6. Check on neighbors.</p>
   <p>7. Once back: review bank activity.</p>
  </div>
- <div><h2>Kit check</h2>
+ <div><h2>Kit Check</h2>
   <div class="kit">${["Cash $100–200","Water, 7 gal","Food, 7 days","Meds, 7 days","Power bank","Flashlight","Tank half full","Documents","Encrypted USB","Recovery codes"].map(t=>`<div><span class="bx"></span>${t}</div>`).join("")}</div>
   <div class="hr k" style="margin-top:8px"><span class="l">Kit last checked</span></div>
  </div>
- <div><h2>Stay safe</h2>
+ <div><h2>Stay Safe</h2>
   <p>Treat outage texts, calls and emails as scams.</p>
   <p>Type bank and .gov addresses yourself.</p>
   <p>No internet? Use a car's AM/FM radio.</p>
@@ -405,7 +405,7 @@ function walletCard(){
 function walletPage(){
   const c=walletCard();
   return `<div class="sh wpg">
-<div><h1>Wallet cards</h1>
+<div><h1>Wallet Cards</h1>
 <p class="ins">Cut along the solid border. Fold in half on the dashed line with the printed sides out, so it closes to 3.375 × 2.125 in, the size of a credit card. Keep one in your wallet and one in your car or go-bag. Cover with clear packing tape, or use card stock, to make it last.</p></div>
 <div class="wrap"><div class="cap">Copy 1: wallet</div>${c}</div>
 <div class="wrap"><div class="cap">Copy 2: car or go-bag</div>${c}</div>

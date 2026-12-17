@@ -1,4 +1,4 @@
-# Emergency wallet card maker
+# Emergency Wallet Card Maker
 
 A one-page tool for making a printable, foldable emergency wallet card, like the household preparedness cards governments recommend for cyber attacks and long outages.
 
@@ -20,6 +20,6 @@ Anything left blank prints as a line to fill in by pen. This follows FEMA's advi
 - `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest`: Home Screen icons for iPhone and Android, and the tab icon
 - `js/jspdf.umd.min.js` (jsPDF 2.5.1, MIT) and `js/html2canvas.min.js` (html2canvas 1.4.1, MIT): used only to build the PDF
 
-## Accessibility and phones
+## Accessibility and Phones
 
 Checked against WCAG 2.2 AA with axe-core (no violations) in light and dark mode at iPhone SE, iPhone 14 and Pixel 7 sizes, at 320px wide and in landscape. Every field has a label, the page works by keyboard alone, status messages are announced to screen readers, and inputs use 16px text so iPhone doesn't zoom in. On phones, Download PDF opens the share sheet (Save to Files, Print, or another app) where the phone supports it, and downloads the file otherwise.

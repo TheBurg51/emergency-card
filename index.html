@@ -955,8 +955,8 @@ const anchorSave=(blob,fn)=>{const u=URL.createObjectURL(blob),a=document.create
 <script>
 (()=>{
 const $=i=>document.getElementById(i),RM=matchMedia("(prefers-reduced-motion: reduce)");
-// The link to share: the artifact's own page inside Claude, otherwise this site's address without anything after it
-const URL_=(window.claude||/claudeusercontent|claude\.ai/.test(location.host))?"https://claude.ai/artifact/N1u9tM71hnWgCrtK5SXkC3":location.origin+location.pathname;
+// The link to share: always the public GitHub Pages site (the local address only while testing)
+const URL_=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?location.origin+location.pathname:"https://theburg51.github.io/emergency-card/";
 let tT=0;const toast=m=>{const t=$("toast");t.textContent=m;clearTimeout(tT);tT=setTimeout(()=>t.textContent="",3500)};
 const open=d=>{try{d.showModal()}catch(e){d.setAttribute("open","")}};
 document.querySelectorAll("dialog.qa").forEach(d=>{d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()})});

@@ -63,11 +63,16 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .count{font-size:14px;margin:8px 0 0;color:var(--mute)}
 .count.full{color:var(--acc);font-weight:600}
 .link{background:none;border:0;color:var(--acc);font:600 15px Inter,system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.cr,.mem{margin-top:12px}
-.mem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:12px;align-items:end}
-@media(max-width:620px){.mem{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mem>div:last-child{grid-column:1/-1}}
-@media(max-width:420px){.mem{grid-template-columns:minmax(0,1fr)}}
-.mem+.mem{padding-top:12px;border-top:1px dashed var(--line)}
+.cr{margin-top:12px}
+.memc{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 12px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.mh h2{margin:0;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mh .link{padding:10px 0 10px 8px;font-size:14px}
+.rad{border:0;padding:0;margin:12px 0 0}
+.rad legend{padding:0;font-size:14px;font-weight:600;margin-bottom:2px}
+.rad label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;font-size:15px;margin:0;cursor:pointer}
+.rad input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.rad small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
 .tip{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--band);color:var(--ink)}
 </style>
 <main>
@@ -95,8 +100,13 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
       <div><label for="meet">Meeting spot near home</label><input type="text" autocapitalize="words" id="meet"></div>
       <div><label for="meet2">Backup spot</label><input type="text" autocapitalize="words" id="meet2"></div>
     </div>
-    <p class="hint" style="margin:16px 0 0">Household members. Each can get their own wallet card, or a simpler kid's card.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Household Members</legend>
+    <p class="hint">Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.</p>
     <div id="members"></div>
+    <button type="button" class="link" id="addMem" aria-controls="members">+ Add a household member</button>
   </fieldset>
 
   <fieldset>
@@ -293,14 +303,21 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val=i=>($(i)?.value||"").trim();
 const tel=id=>`<input type="tel" inputmode="tel" placeholder="555-555-5555" id="${id}">`;
-let showAll=false, custShown=0;
+let showAll=false, custShown=0, memShown=0;
 
 // build repeated form parts
 $("accList").innerHTML=ACC.map((a,i)=>`<div class="orow" data-n="${esc(a[0].toLowerCase())}"><label class="opt"><input type="checkbox" id="acc-${i}"><span>${esc(a[0])}</span><b>${a[1]}</b></label><a class="chk" href="${a[2]}" target="_blank" rel="noopener" aria-label="Check the ${esc(a[0])} number on its website">Check</a></div>`).join("");
-$("members").innerHTML=[1,2,3].map(k=>`<div class="mem">
- <div><label for="h${k}n">Name<span class="sr"> of household member ${k}</span></label><input type="text" autocapitalize="words" id="h${k}n"></div>
- <div><label for="h${k}p">Phone<span class="sr"> of household member ${k}</span></label>${tel("h"+k+"p")}</div>
- <div><label for="h${k}c">Wallet card<span class="sr"> for household member ${k}</span></label><select id="h${k}c"><option value="">No card</option><option value="adult">Adult card</option><option value="kid">Kid's card</option></select></div>
+$("members").innerHTML=[1,2,3].map(k=>`<div class="memc" id="m${k}" hidden>
+ <div class="mh"><h2 id="m${k}t">Household Member ${k}</h2><button type="button" class="link" id="m${k}x" aria-describedby="m${k}t">Remove</button></div>
+ <div class="g2">
+  <div><label for="h${k}n">Name</label><input type="text" autocapitalize="words" id="h${k}n"></div>
+  <div><label for="h${k}p">Phone (if they have one)</label>${tel("h"+k+"p")}</div>
+ </div>
+ <fieldset class="rad"><legend id="m${k}q">Print them a wallet card?</legend>
+  <label><input type="radio" name="h${k}c" id="h${k}c0" value="" checked><span>No card</span></label>
+  <label><input type="radio" name="h${k}c" id="h${k}c1" value="adult"><span>Adult card<small>Same as yours, with their name</small></span></label>
+  <label><input type="radio" name="h${k}c" id="h${k}c2" value="kid"><span>Kid's card<small>Who to call and what to do if they're lost</small></span></label>
+ </fieldset>
 </div>`).join("");
 $("custRows").innerHTML=[1,2,3].map(k=>`<div class="g2 cr" id="cr${k}" hidden>
  <div><label for="c${k}n">Bank or company<span class="sr"> ${k}</span></label><input type="text" autocapitalize="words" id="c${k}n"></div>
@@ -323,7 +340,7 @@ function power(){
   return ["",""];
 }
 const extrasOn=()=>EXTRAS.filter(e=>$(e[0]+"On").checked).map(([id,,,short])=>[short,val(id+"N"),val(id+"P")]);
-const members=()=>[1,2,3].map(k=>({n:val("h"+k+"n"),p:val("h"+k+"p"),c:$("h"+k+"c").value}));
+const members=()=>[1,2,3].filter(k=>k<=memShown).map(k=>({n:val("h"+k+"n"),p:val("h"+k+"p"),c:(document.querySelector(`input[name=h${k}c]:checked`)||{}).value||""}));
 
 const row=(cls,lbl,name,phone)=>`<div class="${cls}">${name?`<span class="l v">${esc(name)}</span>`:`<span class="l">${lbl}</span>`}${phone?`<b>${esc(phone)}</b>`:""}</div>`;
 const who=(cls,lbl,name,phone)=>`<div class="${cls}"><span class="l">${lbl}${name?`: <span class="v">${esc(name)}</span>`:""}</span>${phone?`<b>${esc(phone)}</b>`:""}</div>`;
@@ -497,8 +514,13 @@ function custSync(){
   const ab=$("addBank");ab.hidden=custShown>=3;ab.textContent=custShown?"+ Add another":"+ Add a bank that isn't listed";
 }
 
+function memSync(){
+  for(let k=3;k>memShown;k--)if(val("h"+k+"n")||val("h"+k+"p")||!$("h"+k+"c0").checked){memShown=k;break}
+  [1,2,3].forEach(k=>{$("m"+k).hidden=k>memShown;const n=val("h"+k+"n");$("m"+k+"t").textContent=n||`Household Member ${k}`;$("m"+k+"q").textContent=n?`Print ${n} a wallet card?`:"Print them a wallet card?"});
+  const b=$("addMem");b.hidden=memShown>=3;b.textContent=memShown?"+ Add another person":"+ Add a household member";
+}
 function render(){
-  custSync();
+  custSync();memSync();
   EXTRAS.forEach(([id])=>$(id+"Box").hidden=!$(id+"On").checked);
   $("pwBox").hidden=$("power").value!=="other";
   const q=val("q").toLowerCase();
@@ -524,20 +546,28 @@ const fields=()=>[...document.querySelectorAll("#f input,#f select")].filter(e=>
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(_){return false}},del(){try{localStorage.removeItem(KEY)}catch(_){}}};
 function save(){
   if(!$("remember").checked)return;
-  const d={v:1,cust:custShown,f:{}};
-  fields().forEach(e=>d.f[e.id]=e.type==="checkbox"?e.checked:e.value);
+  const d={v:2,cust:custShown,mem:memShown,f:{}};
+  fields().forEach(e=>d.f[e.id]=/checkbox|radio/.test(e.type)?e.checked:e.value);
   if(!store.set(d))$("msg").textContent="This browser won't let the page remember anything, so it will be cleared when you close it.";
 }
 function restore(){
   const d=store.get(); if(!d||!d.f)return false;
-  Object.entries(d.f).forEach(([id,v])=>{const e=$(id);if(!e)return;if(e.type==="checkbox")e.checked=!!v;else e.value=v});
-  custShown=d.cust|0; $("remember").checked=true; return true;
+  Object.entries(d.f).forEach(([id,v])=>{const e=$(id);if(!e)return;if(/checkbox|radio/.test(e.type)){if(e.type==="checkbox"||v)e.checked=!!v}else e.value=v});
+  custShown=d.cust|0;memShown=d.mem|0; $("remember").checked=true; return true;
 }
 $("remember").addEventListener("change",()=>{
   if($("remember").checked){save();$("msg").textContent="Remembering on this device. Turn it off to erase."}
   else{store.del();$("msg").textContent="Erased from this device."}
 });
 
+const setMem=(k,m)=>{$("h"+k+"n").value=m.n;$("h"+k+"p").value=m.p;$("h"+k+"c"+({"":0,adult:1,kid:2}[m.c]??0)).checked=true};
+$("addMem").addEventListener("click",()=>{memShown=Math.min(3,memShown+1);render();$("h"+memShown+"n").focus();save()});
+[1,2,3].forEach(k=>$("m"+k+"x").addEventListener("click",()=>{
+  const list=members();list.splice(k-1,1);
+  [1,2,3].forEach(j=>setMem(j,list[j-1]||{n:"",p:"",c:""}));
+  memShown=list.length;render();save();
+  $("msg").textContent="Removed.";(memShown?$("h"+Math.min(k,memShown)+"n"):$("addMem")).focus();
+}));
 $("addBank").addEventListener("click",()=>{custShown=Math.min(3,custShown+1);custSync();$("c"+custShown+"n").focus();save()});
 $("all").addEventListener("click",()=>{showAll=!showAll;$("all").textContent=showAll?"Show fewer":"Show all 28";$("all").setAttribute("aria-expanded",showAll);render()});
 $("f").addEventListener("input",()=>{render();save()});
@@ -545,16 +575,16 @@ $("f").addEventListener("change",()=>{render();save()});
 $("f").addEventListener("submit",e=>e.preventDefault());
 
 const touch=matchMedia("(pointer:coarse)");
-document.addEventListener("focusin",e=>{if(touch.matches&&e.target.matches("#f input:not([type=checkbox]),#f select"))document.body.classList.add("typing")});
-document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches?.("#f input:not([type=checkbox]),#f select"))document.body.classList.remove("typing")},50));
+document.addEventListener("focusin",e=>{if(touch.matches&&e.target.matches("#f input:not([type=checkbox]):not([type=radio]),#f select"))document.body.classList.add("typing")});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement?.matches?.("#f input:not([type=checkbox]):not([type=radio]),#f select"))document.body.classList.remove("typing")},50));
 
 let armed=0;
 $("startOver").addEventListener("click",()=>{
   if(Date.now()-armed>4000){armed=Date.now();$("startOver").textContent="Tap again to clear";$("msg").textContent=$("remember").checked?"Tap Start over again to clear everything, including what's remembered on this device.":"Tap Start over again to clear everything.";setTimeout(()=>{if(Date.now()-armed>=4000)$("startOver").textContent="Start over"},4100);return}
-  armed=0;HTMLFormElement.prototype.reset.call($("f"));store.del();showAll=false;custShown=0;$("all").textContent="Show all 28";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
+  armed=0;HTMLFormElement.prototype.reset.call($("f"));store.del();showAll=false;custShown=0;memShown=0;$("all").textContent="Show all 28";$("startOver").textContent="Start over";render();$("msg").textContent="Cleared.";window.scrollTo(0,0);
 });
 
-const dirty=()=>fields().some(e=>e.type==="checkbox"?e.checked:e.value);
+const dirty=()=>fields().some(e=>e.type==="checkbox"?e.checked:e.type==="radio"?false:e.value);
 if(!window.claude)addEventListener("beforeunload",e=>{if(dirty()&&!$("remember").checked){e.preventDefault();e.returnValue=""}});
 
 if(restore())$("msg").textContent="Loaded what you saved on this device.";

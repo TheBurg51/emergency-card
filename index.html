@@ -114,6 +114,8 @@ dialog.qa::backdrop{background:rgba(5,25,15,.6)}
     <h3>Where should I keep them?</h3><p>Put the home sheet on your fridge or with your emergency supplies. Keep one card in your wallet and one in your car or go-bag.</p>
     <h3>What if a number on my card is different?</h3><p>Trust the number on the back of your own card. Banks and insurance plans sometimes have special numbers for certain cards or plans.</p>
     <h3>Can I make cards for my family?</h3><p>Yes. Add them in Step 3 and choose a card for each person, including a kid's card. Or tap Share to send this page so they can make their own.</p>
+    <h3>We're roommates, not family. Does this still work?</h3><p>Yes. In Step 3, choose Roommates. You get a house sheet for the fridge with only shared info: everyone's names and phones, the utilities, the landlord, the meeting spots and where things like the water shutoff are. Your banks, doctor and insurance go on your own sheet and card. Roommate cards come with the house info filled in and blank lines they can fill in with a pen. Or send them the link so they can make their own.</p>
+    <h3>Are meeting spots only for the people I live with?</h3><p>No. Share them with family who live nearby too. If phones are down, everyone knows where to go to find each other. A relative's house across town makes a good backup spot.</p>
     <h3>Does it work without internet?</h3><p>Once you've opened this page, it keeps working even if the internet goes down, on the same phone or computer.</p>
     <h3>How often should I update it?</h3><p>Twice a year is a good habit, when the clocks change. Use "Add to calendar" at the bottom of the page for a reminder.</p>
   </div>
@@ -222,7 +224,11 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 
   <fieldset>
     <legend><span class="sign" aria-hidden="true"><b>3</b></span><span><span class="stp">Step 3<span class="sr">:</span></span> Household Members</span></legend>
-    <p class="hint">Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.</p>
+    <p class="hint" id="s3hint">Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.</p>
+    <fieldset class="rad" id="hhType"><legend>Who lives with you?</legend>
+     <label><input type="radio" name="hh" id="hhF" value="family" checked><span>Family<small>You share a home, and often bills and accounts. One plan for everyone.</small></span></label>
+     <label><input type="radio" name="hh" id="hhR" value="room"><span>Roommates<small>A house sheet for the fridge with only shared info. Your banks, doctor and insurance stay on your own sheet and card.</small></span></label>
+    </fieldset>
     <div id="members"></div>
     <button type="button" class="link" id="addMem" aria-controls="members">+ Add a household member</button>
   </fieldset>
@@ -464,7 +470,7 @@ $("members").innerHTML=[1,2,3].map(k=>`<div class="memc" id="m${k}" hidden>
  </div>
  <fieldset class="rad"><legend id="m${k}q">Print them a wallet card?</legend>
   <label><input type="radio" name="h${k}c" id="h${k}c0" value="" checked><span>No card</span></label>
-  <label><input type="radio" name="h${k}c" id="h${k}c1" value="adult"><span>Adult card<small>Same as yours, with their name</small></span></label>
+  <label><input type="radio" name="h${k}c" id="h${k}c1" value="adult"><span><span id="h${k}a">Adult card</span><small id="h${k}as">Same as yours, with their name</small></span></label>
   <label><input type="radio" name="h${k}c" id="h${k}c2" value="kid"><span>Kid's card<small>Who to call and what to do if they're lost</small></span></label>
  </fieldset>
 </div>`).join("");
@@ -486,8 +492,8 @@ const HELP={
  oPhone:"Their cell phone or home phone number.",
  lName:"Someone nearby you trust, like a neighbor or a friend in town.",
  lPhone:"Their phone number.",
- meet:"A place close to home where everyone goes if you can't get home or can't reach each other. For example: a neighbor's porch, your church or the library.",
- meet2:"A second place, a little farther away, in case the first one isn't safe or is closed.",
+ meet:"A place close to home where everyone goes if you can't get home or can't reach each other, like a neighbor's porch, your church or the library. Tell family who live nearby too, so they know where to look for you.",
+ meet2:"A second place, a little farther away, in case the first one isn't safe or is closed. A relative's house across town works well, and it gives nearby family a place to meet you.",
  q:"Type part of your bank's name, like \u201cWells,\u201d then tick the box next to it. Or tap Show all 28 banks to see the whole list.",
  power:"The company that sends your electric bill. If yours isn't in the list, choose Other and type it in.",
  pwN:"The company name on your electric bill.",
@@ -563,6 +569,8 @@ function power(){
   return ["",""];
 }
 const extrasOn=()=>EXTRAS.filter(e=>$(e[0]+"On").checked).map(([id,,,short])=>[short,val(id+"N"),val(id+"P")]);
+const roomMode=()=>$("hhR").checked;
+const HOUSE_EX=["Water","Internet"];
 const members=()=>[1,2,3].filter(k=>k<=memShown).map(k=>({n:val("h"+k+"n"),p:val("h"+k+"p"),c:(document.querySelector(`input[name=h${k}c]:checked`)||{}).value||""}));
 
 const row=(cls,lbl,name,phone)=>`<div class="${cls}">${name?`<span class="l v">${esc(name)}</span>`:`<span class="l">${lbl}</span>`}${phone?`<b>${esc(phone)}</b>`:""}</div>`;
@@ -570,15 +578,15 @@ const who=(cls,lbl,name,phone)=>`<div class="${cls}"><span class="l">${lbl}${nam
 const kv=(cls,lbl,v)=>`<div class="${cls}"><span class="l">${lbl}</span>${v?`<b>${esc(v)}</b>`:""}</div>`;
 
 function homeSheet(){
-  const acc=accounts().slice(0,HOME_MAX), pw=power(), name=val("name"), ex=extrasOn();
+  const acc=accounts().slice(0,HOME_MAX), pw=power(), name=val("name"), ex=extrasOn(), solo=roomMode();
   const filled=members().filter(m=>m.n||m.p);
-  const hh=[...filled,...Array(Math.max(0,3-filled.length)).fill({n:"",p:""})];
+  const hh=solo?[]:[...filled,...Array(Math.max(0,3-filled.length)).fill({n:"",p:""})];
   const blanks=["Bank","Bank","Credit card","Credit card","Credit card","Retirement / HSA","Other","Other"];
   const left=2+hh.length+4+ex.length+4, right=2+(acc.length||blanks.length);
   const rh=Math.max(22,Math.min(29,Math.floor((560-2*40)/Math.max(left,right))));
   const style=`--rh:${rh}px;--rf:${rh>=26?14:13}px`;
   return `<div class="sh hs" style="${style}">
-<div class="hd"><div><h1>Emergency Plan</h1><div class="who">${name?`For <b>${esc(name)}</b>`:"For ________________________________"}${val("myPhone")?` · <b>${esc(val("myPhone"))}</b>`:""}</div></div>
+<div class="hd"><div><h1>${solo?"My Emergency Plan":"Emergency Plan"}</h1><div class="who">${name?`For <b>${esc(name)}</b>`:"For ________________________________"}${val("myPhone")?` · <b>${esc(val("myPhone"))}</b>`:""}</div></div>
 <div class="r"><div><b>Life-threatening? Call 911</b></div><div>Last updated ____________</div></div></div>
 <div class="cols">
  <div>
@@ -607,7 +615,12 @@ function homeSheet(){
   <div class="sec"><h2>Banks, Cards &amp; Accounts</h2>${acc.length?acc.map(a=>row("hr","",a[0],a[1])).join(""):blanks.map(l=>row("hr",l,"","")).join("")}</div>
  </div>
 </div>
-<div class="band">
+${BAND}
+<div class="ft">${solo?"Keep this with your own papers or emergency supplies. Shared house info is on the house sheet.":"Keep this on the fridge or with your emergency supplies."} Phone numbers are each company's main line as of December 2026; the number on the back of your card always wins.</div>
+</div>`;
+}
+
+const BAND=`<div class="band">
  <div><h2>If Systems Go Down</h2>
   <p>1. Confirm on the radio or official sites.</p>
   <p>2. Switch to cash; don't panic-buy.</p>
@@ -628,14 +641,52 @@ function homeSheet(){
   <p>Report fraud at reportfraud.ftc.gov.</p>
   <p>Forward scam texts to 7726.</p>
  </div>
+</div>`;
+
+// roommates: a fridge sheet with only shared house info
+function houseSheet(){
+  const pw=power(), ex=extrasOn(), get=k=>ex.find(e=>e[0]===k)||["","",""];
+  const me={n:val("name"),p:val("myPhone"),en:val("oName"),ep:val("oPhone")};
+  const ppl=[me,...members().filter(m=>m.n||m.p).map(m=>({n:m.n,p:m.p,en:"",ep:""}))];
+  while(ppl.length<4)ppl.push({n:"",p:"",en:"",ep:""});
+  const ll=get("Landlord"),wa=get("Water"),ne=get("Internet");
+  const where=["Water shutoff","Breaker box","Gas shutoff","Fire extinguisher","First-aid kit","Flashlights","Spare key"];
+  const left=2+ppl.length*2+2+5, right=2+2+2+where.length+2+2;
+  const rh=Math.max(22,Math.min(29,Math.floor((560-2*40)/Math.max(left,right))));
+  return `<div class="sh hs" style="--rh:${rh}px;--rf:${rh>=26?14:13}px">
+<div class="hd"><div><h1>House Emergency Plan</h1><div class="who">Address ________________________________________</div></div>
+<div class="r"><div><b>Life-threatening? Call 911</b></div><div>Last updated ____________</div></div></div>
+<div class="cols">
+ <div>
+  <div class="sec"><h2>People in This House</h2>
+   ${ppl.map(m=>row("hr","Name and phone",m.n,m.p)+who("hr k","&nbsp;&nbsp;Their emergency contact",m.en,m.ep)).join("")}
+  </div>
+  <div class="sec"><h2>House Services</h2>
+   ${row("hr","Power company outages",pw[0]&&pw[0]+" outages",pw[1])}
+   ${row("hr","Water company",wa[1],wa[2])}
+   ${row("hr","Internet provider",ne[1],ne[2])}
+   ${row("hr","Landlord or property manager",ll[1],ll[2])}
+   ${kv("hr","Local radio station","")}
+  </div>
+ </div>
+ <div>
+  <div class="sec"><h2>Meeting Spots</h2>
+   ${kv("hr","Near home",val("meet"))}
+   ${kv("hr","Backup",val("meet2"))}
+  </div>
+  <div class="sec"><h2>Where Things Are</h2>${where.map(w=>kv("hr",w,"")).join("")}</div>
+  <div class="sec"><h2>Neighbors</h2>${kv("hr","Name and phone","")}${kv("hr","Name and phone","")}</div>
+ </div>
 </div>
-<div class="ft">Keep this on the fridge or with your emergency supplies. Phone numbers are each company's main line as of December 2026; the number on the back of your card always wins.</div>
+${BAND}
+<div class="ft">Keep this on the fridge. Each person's banks, doctor and insurance go on their own wallet card, not here. Phone numbers are each company's main line as of December 2026; the number on the back of your card always wins.</div>
 </div>`;
 }
 
-// adult wallet card; cardName = whose card
-function adultCard(cardName,own){
-  const all=accounts(), pw=power(), ex=extrasOn().filter(e=>e[0]!=="Landlord");
+// adult wallet card; cardName = whose card; house = a roommate's card: shared house info only, personal lines left blank for a pen
+function adultCard(cardName,own,house){
+  const P=id=>house?"":val(id);
+  const all=house?[]:accounts(), pw=power(), ex=extrasOn().filter(e=>e[0]!=="Landlord"&&(!house||HOUSE_EX.includes(e[0])));
   const ll=$("llOn").checked;
   // panel B: 188px inside; title 16, meds+allergies 36, extras 18 each, banks 15 each, "+N more" 14
   const room=188-16-36-ex.length*18;
@@ -644,19 +695,19 @@ function adultCard(cardName,own){
   const shown=all.slice(0,fit);
   const blanks=Math.max(1,Math.min(5,Math.floor(room/18)));
   const accHtml=all.length
-    ? `<div class="wa">${shown.map(a=>`<span>${esc(a[0])}</span><b>${esc(a[1]||"")}</b>`).join("")}</div>${over?`<div class="more">+${all.length-shown.length} more on your home sheet</div>`:""}`
+    ? `<div class="wa">${shown.map(a=>`<span>${esc(a[0])}</span><b>${esc(a[1]||"")}</b>`).join("")}</div>${over?`<div class="more">+${all.length-shown.length} more on your ${roomMode()?"plan sheet":"home sheet"}</div>`:""}`
     : ["Bank","Bank","Credit card","Credit card","Other"].slice(0,blanks).map(l=>row("wr",l,"","")).join("");
   return `<div class="wc">
  <div class="wp">
   <div class="wt"><span>EMERGENCY CARD</span><span>Call 911</span></div>
   <div class="wr nm">${cardName?`<span class="l v" style="font-weight:600">${esc(cardName)}</span>`:`<span class="l">Name</span>`}</div>
-  ${who("wr","Out-of-area",val("oName"),val("oPhone"))}
-  ${who("wr","Local",val("lName"),val("lPhone"))}
+  ${who("wr","Out-of-area",P("oName"),P("oPhone"))}
+  ${who("wr","Local",P("lName"),P("lPhone"))}
   ${kv("wr","Meet at",val("meet"))}
   ${row("wr","Power outages",pw[0],pw[1])}
-  ${row("wr","Pharmacy",val("phN"),val("phP"))}
-  ${row("wr","Doctor",val("drN"),val("drP"))}
-  ${row("wr","Insurance",val("inN"),val("inP"))}
+  ${row("wr","Pharmacy",P("phN"),P("phP"))}
+  ${row("wr","Doctor",P("drN"),P("drP"))}
+  ${row("wr","Insurance",P("inN"),P("inP"))}
   ${ll?who("wr","Landlord",val("llN"),val("llP")):""}
  </div>
  <div class="wp">
@@ -700,8 +751,8 @@ function cardList(){
   const nm=val("name"), out=[["Copy 1: wallet",adultCard(nm,true)],["Copy 2: car or go-bag",adultCard(nm,true)]];
   members().forEach((m,i)=>{
     if(!m.c)return;
-    const label=m.n||`Household member ${i+1}`;
-    out.push(m.c==="kid"?[`${label}: kid's card`,kidCard(m.n)]:[`${label}: wallet`,adultCard(m.n,false)]);
+    const rm=roomMode(), label=m.n||(rm?`Roommate ${i+1}`:`Household member ${i+1}`);
+    out.push(m.c==="kid"?[`${label}: kid's card`,kidCard(m.n)]:[rm?`${label}: roommate card`:`${label}: wallet`,adultCard(m.n,false,rm)]);
   });
   return out;
 }
@@ -739,9 +790,14 @@ function custSync(){
 
 function memSync(){
   for(let k=3;k>memShown;k--)if(val("h"+k+"n")||val("h"+k+"p")||!$("h"+k+"c0").checked){memShown=k;break}
-  [1,2,3].forEach(k=>{$("m"+k).hidden=k>memShown;const n=val("h"+k+"n");$("m"+k+"t").textContent=n||`Household Member ${k}`;$("m"+k+"q").textContent=n?`Print ${n} a wallet card?`:"Print them a wallet card?"});
-  const b=$("addMem");b.hidden=memShown>=3;b.textContent=memShown?"+ Add another person":"+ Add a household member";
+  const rm=roomMode();
+  [1,2,3].forEach(k=>{$("m"+k).hidden=k>memShown;const n=val("h"+k+"n");$("m"+k+"t").textContent=n||(rm?`Roommate ${k}`:`Household Member ${k}`);$("m"+k+"q").textContent=n?`Print ${n} a wallet card?`:"Print them a wallet card?";
+   $("h"+k+"a").textContent=rm?"Roommate card":"Adult card";$("h"+k+"as").textContent=rm?"The house info filled in, with blank lines for their own contacts, banks and doctor":"Same as yours, with their name"});
+  const b=$("addMem");b.hidden=memShown>=3;b.textContent=memShown?"+ Add another person":rm?"+ Add a roommate":"+ Add a household member";
+  $("s3hint").textContent=rm?"Add the people you live with. Their names go on the house sheet for the fridge, with a line for each person's emergency contact. Your banks, doctor and insurance stay off it.":"Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.";
 }
+const leadPages=()=>roomMode()?[houseSheet(),homeSheet()]:[homeSheet()];
+const allPages=()=>[...leadPages(),...walletPages()];
 function render(){
   custSync();memSync();insLinks();
   EXTRAS.forEach(([id])=>$(id+"Box").hidden=!$(id+"On").checked);
@@ -757,8 +813,9 @@ function render(){
   const cnt=$("count");
   cnt.textContent=n===0?"None ticked yet. Blank lines will print instead.":`${n} chosen.`+(n>=HOME_MAX?" That's the most the home sheet holds.":"");
   cnt.className="count"+(n>=HOME_MAX?" full":"");
-  const pages=[homeSheet(),...walletPages()];
-  const titles=pages.map((_,i)=>i===0?"Page 1: Home Sheet":i===1?"Page 2: Wallet Cards":`Page ${i+1}: Wallet Cards (Continued)`);
+  const rm=roomMode(), lead=leadPages(), pages=[...lead,...walletPages()];
+  const leadT=rm?["House Sheet (for the fridge)","My Plan (keep with your papers)"]:["Home Sheet"];
+  const titles=pages.map((_,i)=>`Page ${i+1}: `+(i<lead.length?leadT[i]:i===lead.length?"Wallet Cards":"Wallet Cards (Continued)"));
   $("pages").innerHTML=pages.map((p,i)=>`<h2 style="margin:${i?"12px":"0"} 0 8px">${titles[i]}</h2><div class="pg"><div>${p}</div></div>`).join("");
   $("printSheet").innerHTML=pages.join("");
   scale();
@@ -821,7 +878,7 @@ async function makePdf(){
   try{await document.fonts.ready}catch(_){}
   const box=document.createElement("div");
   box.style.cssText="position:absolute;left:-10000px;top:0;width:816px;background:#fff";
-  box.innerHTML=[homeSheet(),...walletPages()].join("");
+  box.innerHTML=allPages().join("");
   document.body.appendChild(box);
   try{
     const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter",orientation:"portrait"});

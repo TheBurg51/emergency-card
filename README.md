@@ -36,3 +36,7 @@ Checked against WCAG 2.2 AA with axe-core (no violations) in light and dark mode
 ## Header
 
 A slim "Be Ready" bar appears once the title scrolls away. It shows which step you're on, with Help (questions and answers) and Share buttons. Tap the title to go back to the top. Open the page with `?help` to show the questions straight away.
+
+## Family or Roommates
+
+Step 3 asks who lives with you. Family prints one home sheet for everyone. Roommates prints a House Sheet for the fridge with only shared info (people, utilities, landlord, meeting spots, where things are), a My Plan sheet with your own banks, doctor and insurance, and roommate cards with the house info filled in and blank lines for their own.

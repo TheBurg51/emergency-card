@@ -1,8 +1,9 @@
 // Keeps the card maker working offline. Bump VERSION when files change.
-const VERSION = "ecm-2026-12-16d";
+const VERSION = "ecm-2026-12-16e";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "js/html2canvas.min.js", "js/jspdf.umd.min.js",
+  "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2", "fonts/inter-latin-800-normal.woff2",
   "apple-touch-icon.png", "icon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"
 ];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

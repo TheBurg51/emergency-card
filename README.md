@@ -23,6 +23,8 @@ Household members can each get their own wallet card, or a simpler kid's card wi
 
 - `index.html`: the whole app
 - `sw.js`: offline support (bump `VERSION` when files change)
+- `fonts/`: Inter, bundled so the page looks the same everywhere and works offline (SIL Open Font License, `fonts/OFL.txt`)
+- `tools/check-layout.py`: run with `python3 -m http.server 8765` going; it checks for text that overlaps other text, spills out of its box, or runs off screen at 10 screen widths, light and dark
 - `apple-touch-icon.png`, `icon-*.png`, `manifest.webmanifest`: Home Screen icons for iPhone and Android, and the tab icon
 - `js/jspdf.umd.min.js` (jsPDF 2.5.1, MIT) and `js/html2canvas.min.js` (html2canvas 1.4.1, MIT): used only to build the PDF
 

@@ -1,5 +1,5 @@
 // Keeps the card maker working offline. Bump VERSION when files change.
-const VERSION = "ecm-2026-12-17d";
+const VERSION = "ecm-2026-12-17e";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "js/html2canvas.min.js", "js/jspdf.umd.min.js",
@@ -37,7 +37,23 @@ self.addEventListener("fetch", e => {
   }
   if (url.origin !== location.origin) return;
 
-  // The site's own files: answer from the cache right away, refresh it in the background.
+  // The page itself: get the newest copy when online (so a refresh shows updates), the saved copy when offline or slow.
+  if (req.mode === "navigate") {
+    e.respondWith(caches.open(VERSION).then(async c => {
+      const net = fetch(req).then(res => { if (res.ok) c.put("index.html", res.clone()); return res; });
+      const slow = new Promise(r => setTimeout(r, 4000));
+      try {
+        const res = await Promise.race([net, slow]);
+        if (res) return res;
+      } catch (_) {}
+      e.waitUntil(net.catch(() => {}));
+      return (await c.match("index.html")) || (await net.catch(() => undefined)) ||
+        new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+    }));
+    return;
+  }
+
+  // The site's other files: answer from the cache right away, refresh it in the background.
   e.respondWith(caches.open(VERSION).then(async c => {
     const hit = await c.match(req, { ignoreSearch: true }) ||
       (req.mode === "navigate" ? await c.match("index.html") : undefined);

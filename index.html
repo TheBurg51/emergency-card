@@ -73,6 +73,11 @@ dialog.qa::backdrop{background:rgba(5,25,15,.6)}
 .qab input{width:100%;font:17px Inter,system-ui,sans-serif;padding:12px;min-height:52px;border:1.5px solid light-dark(#8a8a8a,#6a6a6a);border-radius:8px;background:var(--field);color:var(--ink);margin:12px 0}
 .toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:var(--signink);color:#fff;font-weight:700;font-size:17px;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
 .toast:empty{display:none}
+.ptr{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;background:#fff;color:#10291b;border:2px solid #10291b;white-space:nowrap;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:translate(-50%,-90px);opacity:0;pointer-events:none}
+.ptr svg{width:22px;height:22px;fill:none;stroke:#0a6b3d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ptr.go svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ptr.go svg{animation:none}}
 .hazard{height:12px;background:repeating-linear-gradient(-45deg,var(--sign) 0 16px,var(--signink) 16px 32px)}
 </style>
 <header>
@@ -102,9 +107,11 @@ dialog.qa::backdrop{background:rgba(5,25,15,.6)}
   <button type="button" class="cb" id="chdShare" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 10.5H6.5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H16"/></svg><span class="cbt" aria-hidden="true">Share</span></button>
 </div>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span id="ptrT">Pull down to refresh</span></div>
 <dialog class="qa" id="qa" aria-labelledby="qaH">
   <div class="qah"><h2 id="qaH">Questions and Answers</h2><button type="button" class="qax" data-close>Close</button></div>
   <div class="qab">
+    <p style="margin-top:16px"><button type="button" class="second" id="reloadBtn">Reload the page</button></p>
     <h3>What is this for?</h3><p>It makes two things: a one-page emergency plan for your fridge, and a small card for your wallet. Both list the phone numbers you'd need if your phone is dead, lost, or can't connect, like during a storm or a big internet outage.</p>
     <h3>Is my information safe?</h3><p>Yes. Nothing you type is sent anywhere. It stays on this phone or computer. If you don't turn on "Remember on this device," it's erased when you close the page.</p>
     <h3>Do I have to fill in everything?</h3><p>No. Fill in what you know. Anything you skip prints as a blank line, so you can write it in by hand later.</p>
@@ -116,6 +123,7 @@ dialog.qa::backdrop{background:rgba(5,25,15,.6)}
     <h3>Can I make cards for my family?</h3><p>Yes. Add them in Step 3 and choose a card for each person, including a kid's card. Or tap Share to send this page so they can make their own.</p>
     <h3>We're roommates, not family. Does this still work?</h3><p>Yes. In Step 3, choose Roommates. You get a house sheet for the fridge with only shared info: everyone's names and phones, the utilities, the landlord, the meeting spots and where things like the water shutoff are. Your banks, doctor and insurance go on your own sheet and card. Roommate cards come with the house info filled in and blank lines they can fill in with a pen. Or send them the link so they can make their own.</p>
     <h3>Are meeting spots only for the people I live with?</h3><p>No. Share them with family who live nearby too. If phones are down, everyone knows where to go to find each other. A relative's house across town makes a good backup spot.</p>
+    <h3>How do I refresh the page?</h3><p>Pull down from the top of the page, or use the Reload button at the top of this list. If you added this page to your Home Screen, refreshing also gets the newest version.</p>
     <h3>Does it work without internet?</h3><p>Once you've opened this page, it keeps working even if the internet goes down, on the same phone or computer.</p>
     <h3>How often should I update it?</h3><p>Twice a year is a good habit, when the clocks change. Use "Add to calendar" at the bottom of the page for a reminder.</p>
   </div>
@@ -921,7 +929,7 @@ $("startOver").addEventListener("click",()=>{
 });
 
 const dirty=()=>fields().some(e=>e.type==="checkbox"?e.checked:e.type==="radio"?false:e.value);
-if(!window.claude)addEventListener("beforeunload",e=>{if(dirty()&&!$("remember").checked){e.preventDefault();e.returnValue=""}});
+if(!window.claude)addEventListener("beforeunload",e=>{if(!window.__reloading&&dirty()&&!$("remember").checked){e.preventDefault();e.returnValue=""}});
 
 if(restore())$("msg").textContent="Loaded what you saved on this device.";
 render();
@@ -1035,6 +1043,21 @@ let raf=0;const tick=()=>{raf=0;const on=h1.getBoundingClientRect().bottom<0;hd.
   if(chs.textContent!==t)chs.textContent=t};
 addEventListener("scroll",()=>raf||(raf=requestAnimationFrame(tick)),{passive:true});addEventListener("resize",tick);tick();
 if(new URLSearchParams(location.search).has("help"))help();
+// Reload: ask first if typed info would be lost (Remember is off)
+const unsaved=()=>!$("remember").checked&&[...document.querySelectorAll("#f input[type=text],#f input[type=tel],#f textarea")].some(i=>i.value.trim());
+const reload=()=>{if(unsaved()&&!confirm("Refresh the page? What you typed will be cleared, because \u201cRemember on this device\u201d is off."))return false;window.__reloading=true;location.reload();return true};
+$("reloadBtn").onclick=reload;
+// Pull down at the top of the page to refresh, where the browser has no pull-to-refresh of its own
+const app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; let framed=false;try{framed=window.top!==window}catch(_){framed=true}
+if(app||framed){
+  const ptr=$("ptr"),ptrT=$("ptrT"),PULL=80;let y0=null,dy=0;
+  const show=d=>{const k=Math.min(d,PULL*1.4);ptr.style.transform=`translate(-50%,${-90+k}px)`;ptr.style.opacity=Math.min(1,d/PULL);ptrT.textContent=d>=PULL?"Release to refresh":"Pull down to refresh"};
+  const reset=()=>{y0=null;dy=0;ptr.style.transition="transform .2s,opacity .2s";show(0);setTimeout(()=>ptr.style.transition="",220)};
+  addEventListener("touchstart",e=>{if(scrollY<=0&&e.touches.length===1&&!document.querySelector("dialog[open]"))y0=e.touches[0].clientY;else y0=null},{passive:true});
+  addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||scrollY>0){reset();return}show(dy*0.6)},{passive:true});
+  addEventListener("touchend",()=>{if(y0===null)return;if(dy*0.6>=PULL){ptr.classList.add("go");ptrT.textContent="Refreshing\u2026";if(!reload()){ptr.classList.remove("go");reset()}}else reset()},{passive:true});
+  addEventListener("touchcancel",reset,{passive:true});
+}
 })();
 </script>
 <script>try{document.fonts.ready.then(()=>{try{render()}catch(_){}})}catch(_){}</script>

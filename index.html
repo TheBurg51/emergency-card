@@ -349,10 +349,12 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .hs h2{margin:0 0 2px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#0d4a2f}
 .sec{margin-bottom:16px}
 .hr{height:var(--rh,29px);border-bottom:1px solid #8a8a8a;font-size:var(--rf,14px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-bottom:3px;color:#3a3a3a;white-space:nowrap;overflow:hidden}
-.hr .l{overflow:hidden;text-overflow:ellipsis}
+.hr .l{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .hr .v{color:#1a1a1a}
-.hr b{font-weight:600;color:#1a1a1a}
+.hr b{font-weight:600;color:#1a1a1a;flex:none}
 .hr.k{height:22px;font-size:13.5px}
+.hr .l.fix,.wr .l.fix{flex:none}
+.hr b.t,.wr b.t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .band{border-top:2px solid #1a1a1a;padding-top:14px;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:24px;font-size:13.5px;line-height:20px}
 .band p{margin:0}
 .kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px;column-gap:10px;margin-top:4px;white-space:nowrap}
@@ -372,10 +374,12 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .wt{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:800;letter-spacing:.06em;color:#0d4a2f;height:16px;flex:none}
 .wt span:last-child{color:#1a1a1a;letter-spacing:0}
 .wr{height:18px;flex:none;border-bottom:1px solid #8a8a8a;font-size:11.5px;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;padding-bottom:1px;color:#3a3a3a;white-space:nowrap;overflow:hidden}
-.wr .l{overflow:hidden;text-overflow:ellipsis}
+.wr .l{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .wr .v{color:#1a1a1a}
-.wr b{font-weight:600;color:#1a1a1a}
+.wr b{font-weight:600;color:#1a1a1a;flex:none}
 .wr.nm{height:20px;font-size:13px}
+.wr.two{height:31px;align-items:flex-start;padding-top:2px;white-space:normal}
+.wr.two b.t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;text-align:right;line-height:1.2}
 .wa{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;font-size:11.5px;line-height:15px;color:#1a1a1a;margin:2px 0 3px}
 .wa span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wa b{font-weight:600}
@@ -613,7 +617,7 @@ const members=()=>[1,2,3].filter(k=>k<=memShown).map(k=>({n:val("h"+k+"n"),p:val
 
 const row=(cls,lbl,name,phone)=>`<div class="${cls}">${name?`<span class="l v">${esc(name)}</span>`:`<span class="l">${lbl}</span>`}${phone?`<b>${esc(phone)}</b>`:""}</div>`;
 const who=(cls,lbl,name,phone)=>`<div class="${cls}"><span class="l">${lbl}${name?`: <span class="v">${esc(name)}</span>`:""}</span>${phone?`<b>${esc(phone)}</b>`:""}</div>`;
-const kv=(cls,lbl,v)=>`<div class="${cls}"><span class="l">${lbl}</span>${v?`<b>${esc(v)}</b>`:""}</div>`;
+const kv=(cls,lbl,v)=>`<div class="${cls}"><span class="l${v?" fix":""}">${lbl}</span>${v?`<b class="t">${esc(v)}</b>`:""}</div>`;
 
 function homeSheet(){
   const acc=accounts().slice(0,HOME_MAX), pw=power(), name=val("name"), ex=extrasOn(), solo=roomMode();
@@ -629,8 +633,8 @@ function homeSheet(){
 <div class="cols">
  <div>
   <div class="sec"><h2>People</h2>
-   ${who("hr","Out-of-area contact",val("oName"),val("oPhone"))}
-   ${who("hr","Local contact",val("lName"),val("lPhone"))}
+   ${who("hr",val("oName")?"Out-of-area":"Out-of-area contact",val("oName"),val("oPhone"))}
+   ${who("hr",val("lName")?"Local":"Local contact",val("lName"),val("lPhone"))}
    ${hh.map(m=>row("hr","Household member",m.n,m.p)).join("")}
   </div>
   <div class="sec"><h2>Services &amp; Health</h2>
@@ -697,13 +701,13 @@ function houseSheet(){
 <div class="cols">
  <div>
   <div class="sec"><h2>People in This House</h2>
-   ${ppl.map(m=>row("hr","Name and phone",m.n,m.p)+who("hr k","&nbsp;&nbsp;Their emergency contact",m.en,m.ep)).join("")}
+   ${ppl.map(m=>row("hr","Name and phone",m.n,m.p)+who("hr k",m.en||m.ep?"&nbsp;&nbsp;Emergency contact":"&nbsp;&nbsp;Their emergency contact",m.en,m.ep)).join("")}
   </div>
   <div class="sec"><h2>House Services</h2>
    ${row("hr","Power company outages",pw[0]&&pw[0]+" outages",pw[1])}
-   ${row("hr","Water company",wa[1],wa[2])}
-   ${row("hr","Internet provider",ne[1],ne[2])}
-   ${row("hr","Landlord or property manager",ll[1],ll[2])}
+   ${wa[1]||wa[2]?who("hr","Water",wa[1],wa[2]):kv("hr","Water company","")}
+   ${ne[1]||ne[2]?who("hr","Internet",ne[1],ne[2]):kv("hr","Internet provider","")}
+   ${ll[1]||ll[2]?who("hr","Landlord",ll[1],ll[2]):kv("hr","Landlord or property manager","")}
    ${kv("hr","Local radio station","")}
   </div>
  </div>
@@ -727,7 +731,9 @@ function adultCard(cardName,own,house){
   const all=house?[]:accounts(), pw=power(), ex=extrasOn().filter(e=>e[0]!=="Landlord"&&(!house||HOUSE_EX.includes(e[0]))).sort((a,b)=>CARD_EX.indexOf(a[0])-CARD_EX.indexOf(b[0])).slice(0,CARD_EX_MAX);
   const ll=$("llOn").checked;
   // panel B: 188px inside; title 16, meds+allergies 36, extras 18 each, banks 15 each, "+N more" 14
-  const room=188-16-36-ex.length*18;
+  const two=v=>v.length>34, mv=own&&!house?val("meds"):"", av=own&&!house?val("allg"):"";
+  const health=(l,v)=>two(v)?`<div class="wr two"><span class="l fix">${l}</span><b class="t">${esc(v)}</b></div>`:kv("wr",l,v);
+  const room=188-16-36-ex.length*18-(two(mv)?13:0)-(two(av)?13:0);
   let fit=Math.max(1,Math.floor(room/15));
   const over=all.length>fit; if(over)fit=Math.max(1,Math.floor((room-14)/15));
   const shown=all.slice(0,fit);
@@ -753,8 +759,8 @@ function adultCard(cardName,own,house){
   ${accHtml}
   <div style="margin-top:auto">
    ${ex.map(e=>who("wr",e[0],e[1],e[2])).join("")}
-   ${kv("wr","Medications",own?val("meds"):"")}
-   ${kv("wr","Allergies",own?val("allg"):"")}
+   ${health("Medications",own?val("meds"):"")}
+   ${health("Allergies",own?val("allg"):"")}
   </div>
  </div>
 </div>`;
@@ -834,6 +840,15 @@ function memSync(){
   const b=$("addMem");b.hidden=memShown>=3;b.textContent=memShown?"+ Add another person":rm?"+ Add a roommate":"+ Add a household member";
   $("s3hint").textContent=rm?"Add the people you live with. Their names go on the house sheet for the fridge, with a line for each person's emergency contact. Your banks, doctor and insurance stay off it.":"Add the people you live with. They're listed on your home sheet, and you can print each of them a wallet card. Live alone? Skip this.";
 }
+// shrink a printed row's text (down to a floor) until its name and phone both fit; "..." only as a last resort
+function fitRows(root){
+  return [...root.querySelectorAll(".hr,.wr")].map(r=>{
+    r.style.fontSize="";
+    const over=()=>r.scrollWidth>r.clientWidth+1||[...r.children].some(c=>c.scrollWidth>c.clientWidth+1);
+    if(!over())return "";
+    const min=r.classList.contains("wr")?8.5:10.5;let fs=parseFloat(getComputedStyle(r).fontSize),n=0;
+    while(over()&&fs>min&&n++<16){fs-=0.5;r.style.fontSize=fs+"px"}
+    return r.style.fontSize})}
 const leadPages=()=>roomMode()?[houseSheet(),homeSheet()]:[homeSheet()];
 const allPages=()=>[...leadPages(),...walletPages()];
 function render(){
@@ -856,6 +871,9 @@ function render(){
   const titles=pages.map((_,i)=>`Page ${i+1}: `+(i<lead.length?leadT[i]:i===lead.length?"Wallet Cards":"Wallet Cards (Continued)"));
   $("pages").innerHTML=pages.map((p,i)=>`<h2 style="margin:${i?"12px":"0"} 0 8px">${titles[i]}</h2><div class="pg"><div>${p}</div></div>`).join("");
   $("printSheet").innerHTML=pages.join("");
+  // long names, places and medicines: shrink that row's text a little until it fits, and copy the sizes to the print copy
+  const sizes=fitRows($("pages"));
+  $("printSheet").querySelectorAll(".hr,.wr").forEach((r,i)=>{if(sizes[i])r.style.fontSize=sizes[i]});
   scale();
 }
 
@@ -918,6 +936,7 @@ async function makePdf(){
   box.style.cssText="position:absolute;left:-10000px;top:0;width:816px;background:#fff";
   box.innerHTML=allPages().join("");
   document.body.appendChild(box);
+  fitRows(box);
   try{
     const pdf=new window.jspdf.jsPDF({unit:"in",format:"letter",orientation:"portrait"});
     const pages=[...box.children];
@@ -1018,6 +1037,7 @@ addEventListener("scroll",()=>raf||(raf=requestAnimationFrame(tick)),{passive:tr
 if(new URLSearchParams(location.search).has("help"))help();
 })();
 </script>
+<script>try{document.fonts.ready.then(()=>{try{render()}catch(_){}})}catch(_){}</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

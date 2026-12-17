@@ -1,5 +1,5 @@
 // Keeps the card maker working offline. Bump VERSION when files change.
-const VERSION = "ecm-2026-12-17c";
+const VERSION = "ecm-2026-12-17d";
 const FILES = [
   "./", "index.html", "manifest.webmanifest",
   "js/html2canvas.min.js", "js/jspdf.umd.min.js",

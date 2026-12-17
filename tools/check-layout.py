@@ -10,7 +10,8 @@ def setup(pg):
     pg.fill("#h1n",LONG); pg.fill("#h2n","Sam"); pg.check("#h1c2")
     pg.click("#all")
     for _ in range(3): pg.click("#addBank")
-    for t in ["#llOn","#carOn","#watOn","#netOn","#vetOn"]: pg.check(t)
+    for t in ["#in2On","#llOn","#carOn","#watOn","#netOn","#vetOn"]: pg.check(t)
+    pg.select_option("#inPick",label="UnitedHealthcare Medicare supplement"); pg.select_option("#in2Pick",label="Blue Cross NC Medicare Advantage")
     pg.select_option("#power","other")
     pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(300)
 widths=[int(a) for a in sys.argv[1:]] or [280,320,360,375,390,414,430,768,1024,1300]

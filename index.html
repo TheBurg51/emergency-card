@@ -80,6 +80,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .rad label{display:flex;align-items:center;gap:12px;min-height:54px;font-weight:600;font-size:17px;margin:0;cursor:pointer}
 .rad input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 .rad small{display:block;color:var(--mute);font-size:15px;font-weight:400;line-height:1.35}
+.ilink{color:var(--acc);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
 .tip{font-size:16px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--band);color:var(--ink)}
 </style>
 <main>
@@ -140,7 +141,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
     <div class="g2" style="margin-top:12px">
       <div><label for="phN">Pharmacy</label><input type="text" autocapitalize="words" id="phN" placeholder="e.g. CVS, Main St"></div><div><label for="phP">Pharmacy phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="phP"></div>
       <div><label for="drN">Doctor</label><input type="text" autocapitalize="words" id="drN"></div><div><label for="drP">Doctor phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="drP"></div>
-      <div><label for="inN">Health insurance</label><input type="text" autocapitalize="words" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
+    </div>
+    <div style="margin-top:18px">
+      <label for="inPick">Health insurance</label>
+      <select id="inPick"></select>
+      <p class="help" id="inPick-help">Choose your insurance to fill in its main phone number. Many plans have their own number on the back of your member card. If yours is different, type it in below.</p>
+      <p class="help" id="inChkWrap" hidden><a id="inChk" class="ilink" target="_blank" rel="noopener">Check this number on their website</a></p>
+    </div>
+    <div class="g2" style="margin-top:14px">
+      <div><label for="inN">Insurance name</label><input type="text" autocapitalize="words" id="inN"></div><div><label for="inP">Member services phone</label><input type="tel" inputmode="tel" placeholder="555-555-5555" id="inP"></div>
     </div>
     <p class="hint" style="margin:18px 0 0">Need room for more numbers? Tick any of these to add a line.</p>
     <div id="extras"></div>
@@ -301,9 +310,32 @@ const ACC=[
 ["Wells Fargo","800-869-3557","https://www.wellsfargo.com/help/contact-us/"],
 ["Wells Fargo (credit cards)","800-642-4720","https://www.wellsfargo.com/help/credit-cards/"]
 ];
+// Health insurers: [group, name, member phone, where the number comes from]
+const INS=[
+["Government","Medicare","800-633-4227","https://www.medicare.gov/about-us/contact-medicare"],
+["Government","NC Medicaid","888-245-0179","https://medicaid.ncdhhs.gov/about-nc-medicaid/contacts"],
+["Government","TRICARE East (Humana Military)","800-444-5445","https://www.tricare.mil/CallUs"],
+["Government","TRICARE West (TriWest)","888-874-9378","https://www.tricare.mil/CallUs"],
+["Government","TRICARE For Life","866-773-0404","https://tricare.mil/PatientResources/ContactUs/GetHelp"],
+["Government","VA health care","877-222-8387","https://www.va.gov/resources/helpful-va-phone-numbers"],
+["NC Medicaid health plans","AmeriHealth Caritas NC","855-375-8811","https://medicaid.ncdhhs.gov/counties/county-playbook-medicaid-managed-care/resources"],
+["NC Medicaid health plans","Carolina Complete Health","833-552-3876","https://medicaid.ncdhhs.gov/counties/county-playbook-medicaid-managed-care/resources"],
+["NC Medicaid health plans","Healthy Blue NC","844-594-5070","https://medicaid.ncdhhs.gov/counties/county-playbook-medicaid-managed-care/resources"],
+["NC Medicaid health plans","UnitedHealthcare Community Plan NC","800-349-1855","https://medicaid.ncdhhs.gov/counties/county-playbook-medicaid-managed-care/resources"],
+["NC Medicaid health plans","WellCare of NC","866-799-5318","https://medicaid.ncdhhs.gov/counties/county-playbook-medicaid-managed-care/resources"],
+["Insurance companies","Aetna","800-872-3862","https://www.aetna.com/faqs-health-insurance/member-rights-understanding-your-benefits-faqs.html"],
+["Insurance companies","Aetna Medicare","888-267-2637","https://www.aetna.com/medicare/contact-member-services.html"],
+["Insurance companies","Blue Cross NC","877-258-3334","https://www.bluecrossnc.com/members/faq"],
+["Insurance companies","Blue Cross NC Medicare Advantage","888-310-4110","https://www.bcbsnc.com/faq/policies-best-practices/payer-not-listed"],
+["Insurance companies","Cigna","800-997-1654","https://www.cigna.com/contact"],
+["Insurance companies","Humana Medicare","800-457-4708","https://www.humana.com/contact-us"],
+["Insurance companies","UnitedHealthcare (through work)","866-801-4409","https://www.uhc.com/contact-us.html"],
+["Insurance companies","UnitedHealthcare Medicare supplement","800-523-5800","https://www.uhc.com/contact-us.html"]
+];
+const insOptions=()=>`<option value="">Choose your insurance, or skip</option>`+[...new Set(INS.map(x=>x[0]))].map(g=>`<optgroup label="${g}">`+INS.map((x,i)=>x[0]===g?`<option value="${i}">${x[1]}</option>`:"").join("")+`</optgroup>`).join("")+`<option value="other">Not listed (type it in)</option>`;
 const POWER={dep:["Duke Energy Progress","800-419-6356"],dec:["Duke Energy Carolinas","800-777-9898"]};
 // optional service lines: id, toggle text, field label, row label on printouts
-const EXTRAS=[["ll","Landlord","Landlord","Landlord"],["car","Car insurance or roadside help","Car insurance or roadside","Car / roadside"],["wat","Water company","Water company","Water"],["net","Internet provider","Internet provider","Internet"],["vet","Vet","Vet","Vet"]];
+const EXTRAS=[["in2","Second insurance, like a Medicare supplement or drug plan","Second insurance name","Insurance 2"],["ll","Landlord","Landlord","Landlord"],["car","Car insurance or roadside help","Car insurance or roadside","Car / roadside"],["wat","Water company","Water company","Water"],["net","Internet provider","Internet provider","Internet"],["vet","Vet","Vet","Vet"]];
 const HOME_MAX=18, CARDS_PER_PAGE=3, KEY="ecm-v1";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -325,6 +357,7 @@ $("members").innerHTML=[1,2,3].map(k=>`<div class="memc" id="m${k}" hidden>
   <label><input type="radio" name="h${k}c" id="h${k}c2" value="kid"><span>Kid's card<small>Who to call and what to do if they're lost</small></span></label>
  </fieldset>
 </div>`).join("");
+$("inPick").innerHTML=insOptions();
 $("custRows").innerHTML=[1,2,3].map(k=>`<div class="g2 cr" id="cr${k}" hidden>
  <div><label for="c${k}n">Bank or company<span class="sr"> ${k}</span></label><input type="text" autocapitalize="words" id="c${k}n"></div>
  <div><label for="c${k}p">Phone<span class="sr"> for bank or company ${k}</span></label>${tel("c"+k+"p")}</div></div>`).join("");
@@ -352,8 +385,8 @@ const HELP={
  phP:"The pharmacy's phone number. It's printed on your prescription bottles.",
  drN:"Your main doctor's name or office, like \u201cDr. Lee, Main Street Family Practice.\u201d",
  drP:"The office phone number. It's on your appointment card or a bill from the office.",
- inN:"Your health insurance company, like Medicare, UnitedHealthcare or Blue Cross.",
- inP:"The member services phone number on the back of your insurance card. Don't type your member ID number.",
+ inN:"Filled in for you when you choose above. You can change it, or type it in yourself.",
+ inP:"Check this against the back of your member card. If the card shows a different member services number, use that one. Don't type your member ID number.",
  meds:"Medicines you take every day, with the amount, like \u201cLisinopril 10 mg.\u201d This helps a doctor or pharmacist if you can't reach your records.",
  allg:"Anything you're allergic to, like penicillin or peanuts. Write \u201cNone\u201d if you don't have any.",
  docs:"Where your important papers are, like \u201cBlue folder in the hall closet.\u201d This only prints on the home sheet, not on your wallet card."
@@ -365,6 +398,7 @@ for(let k=1;k<=3;k++){
  HELP["c"+k+"p"]="Use the phone number printed on the back of your bank card or on your statement.";
 }
 Object.assign(HELP,{
+ in2N:"Filled in when you choose above, or type it in.",in2P:"Use the number on the back of that plan's card if it's different.",
  llN:"Your landlord or the property manager's office.",llP:"Their phone number, from your lease or rent receipt.",
  carN:"Your car insurance company, or a roadside help service like AAA.",carP:"It's printed on your insurance card or roadside membership card.",
  watN:"The company or town office that sends your water bill.",watP:"The number on your water bill, for reporting problems.",
@@ -384,6 +418,26 @@ Object.entries(HELP).forEach(([id,t])=>addHelp(id,t));
  p.textContent="A wallet card is a small folded card to keep in a wallet, purse or backpack. Choose Kid's card for children; it tells them what to do if they get lost.";
  fs.querySelector("legend").after(p); fs.setAttribute("aria-describedby",p.id);
 });
+
+{
+ const box=$("in2Box"), w=document.createElement("div");
+ w.style.gridColumn="1/-1";
+ w.innerHTML=`<label for="in2Pick">Second insurance</label><select id="in2Pick">${insOptions()}</select><p class="help" id="in2Pick-help">Choose it to fill in its main number, or pick Not listed and type it in.</p><p class="help" id="in2ChkWrap" hidden><a id="in2Chk" class="ilink" target="_blank" rel="noopener">Check this number on their website</a></p>`;
+ box.prepend(w); $("in2Pick").setAttribute("aria-describedby","in2Pick-help");
+}
+$("inPick").setAttribute("aria-describedby","inPick-help");
+function pickIns(pre){
+ const v=$(pre+"Pick").value;
+ if(v==="other"){$(pre+"N").value="";$(pre+"P").value="";$(pre+"N").focus();return}
+ const x=INS[+v]; if(v===""||!x)return;
+ $(pre+"N").value=x[1]; $(pre+"P").value=x[2];
+}
+function insLinks(){
+ ["in","in2"].forEach(pre=>{const v=$(pre+"Pick").value,x=INS[+v],ok=v!==""&&v!=="other"&&x;
+  $(pre+"ChkWrap").hidden=!ok; if(ok){$(pre+"Chk").href=x[3];$(pre+"Chk").setAttribute("aria-label",`Check the ${x[1]} number on its website`)}});
+}
+$("inPick").addEventListener("change",()=>pickIns("in"));
+$("in2Pick").addEventListener("change",()=>pickIns("in2"));
 
 function accounts(){
   const out=[];
@@ -578,7 +632,7 @@ function memSync(){
   const b=$("addMem");b.hidden=memShown>=3;b.textContent=memShown?"+ Add another person":"+ Add a household member";
 }
 function render(){
-  custSync();memSync();
+  custSync();memSync();insLinks();
   EXTRAS.forEach(([id])=>$(id+"Box").hidden=!$(id+"On").checked);
   $("pwBox").hidden=$("power").value!=="other";
   const q=val("q").toLowerCase();

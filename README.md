@@ -13,6 +13,7 @@ Household members can each get their own wallet card, or a simpler kid's card wi
 - Works offline once you've opened it, so it's there during an outage.
 - The wallet page has a 1-inch box to check the print scale before you cut.
 - Optional lines for a landlord, car insurance or roadside help, water, internet and a vet.
+- Health insurance picker with main member services numbers for Medicare, NC Medicaid and its health plans, TRICARE, the VA, Aetna, Blue Cross NC, Cigna, Humana and UnitedHealthcare, plus an optional second insurance (like a Medicare supplement). The number on your member card always wins.
 - **Check** links next to every bank go to that company's own contact page.
 - **Add to calendar** saves a twice-a-year reminder (when the clocks change) to check your kit and reprint.
 - Phone numbers format as you type (919-555-0123).
